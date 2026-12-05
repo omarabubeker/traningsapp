@@ -28,6 +28,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Kopierade tredjepartsfiler (MediaPipe WASM) och service worker.
     "public/**",
+    // Native-appen har egen lint (npx expo lint i mobile/).
+    "mobile/**",
   ]),
 ]);
 
