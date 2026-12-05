@@ -12,7 +12,7 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "usesAppleSignIn": true
+      "appleTeamId": "J46S3HX8KD"
     },
     "android": {
       "adaptiveIcon": {
@@ -25,6 +25,12 @@
       "package": "com.omarabubeker.traning"
     },
     "plugins": [
+      [
+        "./plugins/withAppleSignInSwitch",
+        {
+          "enabled": false
+        }
+      ],
       [
         "./plugins/withPushSwitch",
         {

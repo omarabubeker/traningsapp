@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import * as AppleAuthentication from "expo-apple-authentication";
+import Constants from "expo-constants";
 import * as Crypto from "expo-crypto";
 import { supabase } from "./supabase";
 
@@ -31,7 +32,11 @@ export async function signInWithApple(): Promise<SignInResult> {
   return "ok";
 }
 
-export const appleAvailable = () => (Platform.OS === "ios" ? AppleAuthentication.isAvailableAsync() : Promise.resolve(false));
+/** Sign in with Apple kräver betalt Apple Developer-konto; se plugins/withAppleSignInSwitch.js. */
+const appleEnabled = Constants.expoConfig?.extra?.appleSignIn === true;
+
+export const appleAvailable = () =>
+  Platform.OS === "ios" && appleEnabled ? AppleAuthentication.isAvailableAsync() : Promise.resolve(false);
 
 const GOOGLE_IOS = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 const GOOGLE_WEB = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
