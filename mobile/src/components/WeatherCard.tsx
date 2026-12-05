@@ -118,7 +118,7 @@ export function WeatherCard({ km }: { km: number | null }) {
 const cap1 = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Sök och spara orten för väderprognosen (sparas avrundad i profilen). */
-function PlacePicker({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved: () => void }) {
+export function PlacePicker({ open, onClose, onSaved }: { open: boolean; onClose: () => void; onSaved: () => void }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const userId = useAuth().session?.user.id;
