@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarCheck, CaretLeft, CaretDown, ChatCircleText, Target } from "@phosphor-icons/react/dist/ssr";
 import { requireUser } from "@/lib/supabase/server";
-import { loadPlans, type PlanItemWithStatus } from "@/lib/coach/planData";
+import { loadPlans, type PlanItemWithStatus } from "@shared/planData";
 import { formatDate, weekNumber, WEEKDAYS_SHORT } from "@shared/dates";
 import { PlanItemCard } from "@/components/PlanItemCard";
 import { Markdown } from "@/components/Markdown";

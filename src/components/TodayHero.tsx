@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Barbell, CaretRight, CheckCircle, Lightning, Moon, PersonSimpleRun } from "@phosphor-icons/react/dist/ssr";
 import { PlanItemCard } from "@/components/PlanItemCard";
-import type { PlanItemWithStatus } from "@/lib/coach/planData";
+import type { PlanItemWithStatus } from "@shared/planData";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 

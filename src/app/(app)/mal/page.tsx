@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import { loadGoals } from "@/lib/goalsData";
+import { loadGoals } from "@shared/goalsData";
 import { loadPrognos } from "@/lib/prognosData";
 import { FormCard, PredictionCard } from "@/components/goals/PrognosCards";
 import { formatDate, weekNumber } from "@shared/dates";

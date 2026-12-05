@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/supabase/server";
-import { loadUserGoals } from "@/lib/goalsData";
+import { loadUserGoals } from "@shared/goalsData";
 import { getIntervalsCreds } from "@/lib/intervals";
 import type { Profile } from "@shared/types";
 import type { WatchStatus } from "@/components/WatchConnect";

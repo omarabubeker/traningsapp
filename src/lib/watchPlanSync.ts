@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createWorkoutEvent, deleteWorkoutEvent, IntervalsError, updateWorkoutEvent, type IntervalsCreds } from "./intervals";
-import { loadDoneSessions, mondayOf, withStatus } from "./coach/planData";
+import { loadDoneSessions, mondayOf, withStatus } from "@shared/planData";
 import { addDaysIso } from "@shared/plan";
 import { plannedWorkout, workoutHash } from "@shared/watchWorkout";
 import { isoDay } from "@shared/dates";

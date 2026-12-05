@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { apiUser } from "@/lib/supabase/api";
 import { getIntervalsCreds } from "@/lib/intervals";
 import { syncPlanToWatch } from "@/lib/watchPlanSync";
-import { mondayOf } from "@/lib/coach/planData";
+import { mondayOf } from "@shared/planData";
 import { isoDay } from "@shared/dates";
 
 /** Flyttar ett pass till en annan dag i samma vecka – och på klockan om den är kopplad. */
