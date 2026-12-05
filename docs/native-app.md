@@ -9,7 +9,8 @@ egna kostnader (inte en stor affär). **iOS först, sedan Android.**
 
 - **Pris:** ca 49 kr/mån, årspris ca 399 kr, 14 dagars provperiod. Vänner gratis (styrs från adminsidan).
 - **Coachens tak:** 2 USD per användare och månad (i dag `COACH_MONTHLY_CAP_USD`, standard 3). Lägre tak under provperioden kan läggas till senare.
-- **Fasta kostnader** ca 7 000 kr/år (Apple Developer, Supabase Pro, ev. Vercel Pro, domän). Ca 20–30 betalande täcker dem.
+- **Fasta kostnader** ca 7 000 kr/år (Apple Developer, Supabase Pro, Vercel Pro, domän). Ca 20–30 betalande täcker dem.
+- **Ägaren har Supabase Pro och Vercel Pro** (sedan december 2026): inga pauser, kommersiellt bruk tillåtet.
 
 ## Beslut som är tagna
 
@@ -44,9 +45,9 @@ egna kostnader (inte en stor affär). **iOS först, sedan Android.**
 
 ## Öppna frågor att ta upp med ägaren
 
-1. **Server:** behåll Next.js API på Vercel som backend för appen, eller flytta coach,
-   synk, notiser och schemalagda jobb till Supabase (Edge Functions + schemalagda jobb)
-   och slopa Vercel (sparar ca 2 600 kr/år). Kan göras efter lansering.
+1. **Server:** behåll Next.js API på Vercel som backend för appen (Vercel Pro finns nu),
+   eller flytta coach, synk, notiser och schemalagda jobb till Supabase (Edge Functions +
+   schemalagda jobb). Kan avgöras efter lansering.
 2. **Var koden ska ligga:** förslag `mobile/` i samma repo (delar `src/lib/`), alternativt
    eget repo.
 3. **Ordningen i detalj** – ägaren vill ta det steg för steg. Föreslå en plan och vänta på OK.
@@ -72,10 +73,8 @@ köp i appen för prenumerationen (förslag: RevenueCat, gratis upp till en viss
 
 - Webbappen: Next.js 16 (App Router, `proxy.ts`, se `AGENTS.md`), React 19, Tailwind v4,
   shadcn/ui, Supabase (RLS överallt), Vercel. Produktion: https://traningsapp-ten.vercel.app
-- **Supabase-projektet `yonnzfwmihvlrlnlcbpp` är PAUSAT** (pausat 18 nov 2026; kan
-  återställas med ett klick i 90 dagar, alltså till ca 16 feb 2027). Återställ det innan
-  något testas mot riktig data – fråga ägaren först, gratisplanen tillåter bara två aktiva
-  projekt.
+- Supabase-projektet `yonnzfwmihvlrlnlcbpp` (traningsapp) är **igång på Pro-planen**,
+  i samma organisation som ägarens andra projekt (fakt, fakt-test).
 - Migrationer i `supabase/migrations/` (0001–0021). Nya tabeller **måste få uttryckliga
   GRANT** till `authenticated` (och `service_role` där servern läser) – projektet ger inga
   behörigheter automatiskt.
