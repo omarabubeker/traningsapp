@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { unregisterPush } from "./push";
 import { supabase } from "./supabase";
 
 type AuthState = { session: Session | null; loading: boolean };
@@ -24,5 +25,6 @@ export function useAuth() {
 }
 
 export async function signOut() {
+  await unregisterPush().catch(() => {});
   await supabase.auth.signOut();
 }

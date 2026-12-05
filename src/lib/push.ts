@@ -15,9 +15,14 @@ function setup() {
 
 type Sub = { id: string; user_id: string; endpoint: string; p256dh: string; auth: string };
 
-/** Skickar till alla telefoner för de angivna personerna. Utgångna prenumerationer tas bort. */
+/** Skickar till alla telefoner för de angivna personerna (webbappen och native-appen). Utgångna adresser tas bort. */
 export async function sendPush(admin: SupabaseClient, userIds: string[], msg: PushMessage) {
-  if (!pushConfigured() || !userIds.length) return 0;
+  if (!userIds.length) return 0;
+  return (await sendWebPush(admin, userIds, msg)) + (await sendNativePush(admin, userIds, msg));
+}
+
+async function sendWebPush(admin: SupabaseClient, userIds: string[], msg: PushMessage) {
+  if (!pushConfigured()) return 0;
   setup();
   const { data } = await admin.from("push_subscriptions").select("*").in("user_id", userIds);
   let sent = 0;
@@ -29,6 +34,44 @@ export async function sendPush(admin: SupabaseClient, userIds: string[], msg: Pu
       const code = (e as { statusCode?: number }).statusCode;
       if (code === 404 || code === 410) await admin.from("push_subscriptions").delete().eq("id", s.id);
       else console.error("Push misslyckades", code, (e as Error).message);
+    }
+  }
+  return sent;
+}
+
+type Token = { id: string; token: string };
+type Ticket = { status: "ok" | "error"; message?: string; details?: { error?: string } };
+
+/**
+ * Native-appen: via Expos pushtjänst, som skickar vidare till Apple (APNs) och Google (FCM).
+ * EXPO_ACCESS_TOKEN behövs bara om "säker push" slås på i Expo-kontot.
+ */
+async function sendNativePush(admin: SupabaseClient, userIds: string[], msg: PushMessage) {
+  const { data } = await admin.from("push_tokens").select("id, token").in("user_id", userIds);
+  const tokens = (data ?? []) as Token[];
+  let sent = 0;
+  for (let i = 0; i < tokens.length; i += 100) {
+    const batch = tokens.slice(i, i + 100);
+    try {
+      const res = await fetch("https://exp.host/--/api/v2/push/send", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          ...(process.env.EXPO_ACCESS_TOKEN ? { Authorization: `Bearer ${process.env.EXPO_ACCESS_TOKEN}` } : {}),
+        },
+        body: JSON.stringify(batch.map((t) => ({ to: t.token, title: msg.title, body: msg.body, sound: "default", data: { url: msg.url ?? "/" }, ...(msg.tag ? { collapseId: msg.tag, threadId: msg.tag } : {}) }))),
+      });
+      if (!res.ok) {
+        console.error("Expo push", res.status, await res.text().catch(() => ""));
+        continue;
+      }
+      const tickets = ((await res.json()) as { data?: Ticket[] }).data ?? [];
+      const gone = batch.filter((_, j) => tickets[j]?.details?.error === "DeviceNotRegistered").map((t) => t.id);
+      if (gone.length) await admin.from("push_tokens").delete().in("id", gone);
+      sent += tickets.filter((t) => t.status === "ok").length;
+    } catch (e) {
+      console.error("Expo push misslyckades", (e as Error).message);
     }
   }
   return sent;
@@ -64,13 +107,14 @@ export async function notifyChallengeMedals(admin: SupabaseClient) {
 
 /** Söndagspåminnelse till dem som vill ha den och ännu inte har nästa veckas plan. */
 export async function notifyWeeklyReview(admin: SupabaseClient, nextMonday: string) {
-  const [{ data: subs }, { data: planned }, { data: off }] = await Promise.all([
+  const [{ data: subs }, { data: tokens }, { data: planned }, { data: off }] = await Promise.all([
     admin.from("push_subscriptions").select("user_id"),
+    admin.from("push_tokens").select("user_id"),
     admin.from("plans").select("user_id").eq("status", "active").eq("week_start", nextMonday),
     admin.from("profile").select("user_id").eq("notify_weekly", false),
   ]);
   const skip = new Set([...(planned ?? []), ...(off ?? [])].map((r) => r.user_id as string));
-  const ids = [...new Set((subs ?? []).map((s) => s.user_id as string))].filter((id) => !skip.has(id));
+  const ids = [...new Set([...(subs ?? []), ...(tokens ?? [])].map((s) => s.user_id as string))].filter((id) => !skip.has(id));
   return sendPush(admin, ids, {
     title: "Dags för veckoavstämning",
     body: "Coachen går igenom veckan och gör nästa veckas plan.",

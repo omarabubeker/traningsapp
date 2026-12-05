@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ActivityIndicator, Alert, Pressable, RefreshControl, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, Linking, Pressable, RefreshControl, Switch, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Heartbeat, MapPin, WarningCircle, X } from "phosphor-react-native";
 import { ageFrom, isoDay } from "@shared/dates";
@@ -20,6 +20,7 @@ import { signOut, useAuth } from "@/lib/auth";
 import { fmtDate, fmtNum, fmtTime } from "@/lib/format";
 import { healthAvailable } from "@/lib/health";
 import { supabase } from "@/lib/supabase";
+import { pushState, registerPush, type PushState } from "@/lib/push";
 import { useHealthSync } from "@/lib/useHealthSync";
 import { useLoad } from "@/lib/useLoad";
 import { font, space, useTheme } from "@/theme";
@@ -53,6 +54,7 @@ export default function ProfileScreen() {
           {/* Formuläret byggs om när profilen hämtats på nytt, så att fälten visar det som är sparat. */}
           <AboutMe key={data.profile?.updated_at ?? "ny"} initial={data.profile} onSaved={reload} />
           <Settings place={data.profile?.weather_place ?? null} healthAt={data.healthAt} onChanged={reload} />
+          <NotificationSettings weekly={data.profile?.notify_weekly ?? true} medals={data.profile?.notify_medals ?? true} />
         </>
       )}
       <Account />
@@ -255,6 +257,90 @@ function Settings({ place, healthAt, onChanged }: { place: string | null; health
           onPress={() => health.sync(true).then(onChanged)}
           busy={health.state === "syncing"}
         />
+      )}
+    </Card>
+  );
+}
+
+function NotificationSettings({ weekly, medals }: { weekly: boolean; medals: boolean }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const userId = useAuth().session?.user.id;
+  const [prefs, setPrefs] = useState({ notify_weekly: weekly, notify_medals: medals });
+  const [state, setState] = useState<PushState | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    pushState()
+      .then(setState)
+      .catch(() => setState("unavailable"));
+  }, []);
+
+  async function toggle(key: keyof typeof prefs, value: boolean) {
+    if (!userId) return;
+    setPrefs((p) => ({ ...p, [key]: value }));
+    const { error } = await supabase.from("profile").upsert({ user_id: userId, [key]: value }, { onConflict: "user_id" });
+    if (error) setPrefs((p) => ({ ...p, [key]: !value }));
+  }
+
+  async function enable() {
+    setBusy(true);
+    try {
+      setState(await registerPush(true));
+    } catch {
+      Alert.alert(t("profile.pushError"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function test() {
+    setBusy(true);
+    const res = await api("/api/push/test", { method: "POST" }).catch(() => null);
+    setBusy(false);
+    Alert.alert(res?.ok ? t("profile.pushTestSent") : t("profile.pushTestError"));
+  }
+
+  const toggles = [
+    { key: "notify_weekly" as const, title: t("profile.notifyWeekly"), sub: t("profile.notifyWeeklyText") },
+    { key: "notify_medals" as const, title: t("profile.notifyMedals"), sub: t("profile.notifyMedalsText") },
+  ];
+
+  return (
+    <Card style={{ gap: space.lg }}>
+      <Text variant="section">{t("profile.notifications")}</Text>
+      {toggles.map((x) => (
+        <View key={x.key} style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: font.semibold }}>{x.title}</Text>
+            <Text variant="small" muted>
+              {x.sub}
+            </Text>
+          </View>
+          <Switch value={prefs[x.key]} onValueChange={(v) => toggle(x.key, v)} trackColor={{ true: colors.brand }} accessibilityLabel={x.title} />
+        </View>
+      ))}
+      {state === "unavailable" && (
+        <Text variant="small" muted>
+          {t("profile.pushLater")}
+        </Text>
+      )}
+      {state === "off" && <Button title={t("profile.pushEnable")} onPress={enable} loading={busy} />}
+      {state === "denied" && (
+        <View style={{ gap: space.sm }}>
+          <Text variant="small" muted>
+            {t("profile.pushDenied")}
+          </Text>
+          <Button variant="secondary" title={t("profile.openSettings")} onPress={() => Linking.openSettings()} />
+        </View>
+      )}
+      {state === "on" && (
+        <View style={{ gap: space.sm }}>
+          <Text variant="small" style={{ color: colors.brand }}>
+            {t("profile.pushOn")}
+          </Text>
+          <Button variant="secondary" title={t("profile.pushTest")} onPress={test} loading={busy} />
+        </View>
       )}
     </Card>
   );

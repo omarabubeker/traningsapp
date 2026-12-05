@@ -18,6 +18,8 @@ export type Profile = {
   weather_place?: string | null;
   weather_lat?: number | null;
   weather_lon?: number | null;
+  notify_weekly?: boolean;
+  notify_medals?: boolean;
   updated_at: string;
 };
 
