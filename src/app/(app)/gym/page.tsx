@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { StartSessionButton } from "@/components/StartSessionButton";
 import { formatDate, formatKg, formatTime, isoDay } from "@shared/dates";
-import { bestSet, e1rm } from "@shared/gym";
+import { daysAgo, exerciseProgress, type ExerciseRow } from "@shared/gymData";
 import { monotonePath } from "@shared/svgPath";
 import { Button } from "@/components/ui/button";
 import { EmptyState, IconBadge } from "@/components/CardParts";
@@ -24,31 +24,10 @@ export default async function GymPage() {
     supabase.from("exercises").select("id, name, is_bodyweight, gym_sets(reps, weight_kg, is_warmup, created_at)").eq("archived", false).order("name"),
   ]);
   const sessions = (data ?? []) as unknown as Row[];
-  type Ex = { id: string; name: string; is_bodyweight: boolean; gym_sets: { reps: number; weight_kg: number; is_warmup: boolean; created_at: string }[] };
-  const DAY = 864e5;
-  const now = Date.parse(isoDay() + "T12:00:00Z");
-  const exercises = ((exData ?? []) as Ex[])
-    .map((e) => ({ ...e, gym_sets: (e.gym_sets ?? []).filter((x) => !x.is_warmup) }))
-    .filter((e) => e.gym_sets.length)
-    .map((e) => {
-      // Bästa set per träningsdag → poäng (uppskattat 1RM, eller reps för kroppsvikt)
-      const byDay = new Map<string, typeof e.gym_sets>();
-      for (const x of e.gym_sets) byDay.set(x.created_at.slice(0, 10), [...(byDay.get(x.created_at.slice(0, 10)) ?? []), x]);
-      const days = [...byDay.keys()].sort();
-      const bw = e.is_bodyweight && e.gym_sets.every((x) => Number(x.weight_kg) === 0);
-      const score = (x: { reps: number; weight_kg: number }) => (bw ? x.reps : e1rm(Number(x.weight_kg), x.reps));
-      const points = days.map((d) => {
-        const b = bestSet(byDay.get(d)!, e.is_bodyweight)!;
-        return { day: d, best: b, score: score(b) };
-      });
-      const last = points.at(-1)!;
-      const monthAgo = [...points].reverse().find((p) => Date.parse(p.day) <= now - 28 * DAY);
-      const change = monthAgo ? last.score - monthAgo.score : null;
-      return { id: e.id, name: e.name, bw, last, points: points.slice(-8), change, sessions: points.length };
-    })
-    .sort((a, b) => b.last.day.localeCompare(a.last.day));
+  const today = isoDay();
+  const exercises = exerciseProgress((exData ?? []) as ExerciseRow[], today);
   const ago = (day: string) => {
-    const d = Math.round((now - Date.parse(day + "T12:00:00Z")) / DAY);
+    const d = daysAgo(day, today);
     return d <= 0 ? "idag" : d === 1 ? "igår" : d < 7 ? `${d} dagar sedan` : d < 14 ? "förra veckan" : `${Math.round(d / 7)} veckor sedan`;
   };
   const active = sessions.find((s) => !s.ended_at);

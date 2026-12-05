@@ -3,9 +3,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { enqueue, flush, pendingOps, subscribe } from "@/lib/gymQueue";
+import { enqueue, flush, pendingOps, subscribe } from "@shared/gymQueue";
 import { formatDate, formatKg, formatTime } from "@shared/dates";
 import type { Exercise, GymSession, GymSet } from "@shared/types";
+import { fetchPrev, type Prev } from "@shared/gymData";
 import { Stepper } from "./Stepper";
 import { MoreMenu } from "@/components/MoreMenu";
 import { GymSessionSkeleton } from "@/components/Skeletons";
@@ -14,35 +15,6 @@ import { toast } from "sonner";
 import { ExercisePicker } from "./ExercisePicker";
 import { Button } from "@/components/ui/button";
 import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
-
-type Prev = { date: string; sets: GymSet[] };
-
-/** Seten från senaste tidigare pass med samma övning (vanlig tabellfråga, ingen databasfunktion). */
-async function fetchPrev(supabase: ReturnType<typeof supabaseBrowser>, exId: string, sessionId: string): Promise<Prev | null> {
-  const { data, error } = await supabase
-    .from("gym_sets")
-    .select("*, gym_sessions!inner(started_at)")
-    .eq("exercise_id", exId)
-    .neq("session_id", sessionId)
-    .order("created_at", { ascending: false })
-    .limit(40);
-  if (error) {
-    console.warn("Kunde inte hämta förra gången", error);
-    return null;
-  }
-  const rows = (data ?? []) as (GymSet & { gym_sessions: { started_at: string } })[];
-  if (!rows.length) return null;
-  const last = rows[0].session_id;
-  const sets = rows
-    .filter((r) => r.session_id === last)
-    .sort((a, b) => a.created_at.localeCompare(b.created_at))
-    .map((r) => {
-      const { gym_sessions, ...set } = r;
-      void gym_sessions;
-      return set as GymSet;
-    });
-  return { date: rows[0].gym_sessions.started_at, sets };
-}
 
 export function SessionLogger({ sessionId }: { sessionId: string }) {
   const supabase = supabaseBrowser();

@@ -51,7 +51,7 @@ export default function Home() {
                   {t("home.startedAt", { time: fmtTime(data.activeGym.started_at) })}
                 </Text>
               </View>
-              <Button title={t("home.continue")} onPress={() => router.navigate("/gym")} style={{ minHeight: 40, paddingHorizontal: 16 }} />
+              <Button title={t("home.continue")} onPress={() => router.push(`/gym/${data.activeGym!.id}`)} style={{ minHeight: 40, paddingHorizontal: 16 }} />
             </Card>
           )}
 

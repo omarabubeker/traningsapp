@@ -27,3 +27,13 @@ export const pl = <K extends string>(key: K, n: number) => `${key}_${n === 1 ? "
 
 /** Första bokstaven stor ("lördag 5 december" → "Lördag 5 december"). */
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** "idag", "igår", "3 dagar sedan", "förra veckan", "5 veckor sedan" – nycklar i gym.*. */
+export function agoKey(days: number): { key: "gym.today" | "gym.yesterday" | "gym.lastWeek" | "gym.daysAgo_one" | "gym.daysAgo_other" | "gym.weeksAgo_one" | "gym.weeksAgo_other"; n: number } {
+  if (days <= 0) return { key: "gym.today", n: 0 };
+  if (days === 1) return { key: "gym.yesterday", n: 1 };
+  if (days < 7) return { key: pl("gym.daysAgo", days), n: days };
+  if (days < 14) return { key: "gym.lastWeek", n: 1 };
+  const w = Math.round(days / 7);
+  return { key: pl("gym.weeksAgo", w), n: w };
+}
