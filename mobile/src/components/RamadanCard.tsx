@@ -6,7 +6,7 @@ import { fastTimes } from "@shared/ramadan";
 import { Button } from "@/components/Button";
 import { useAuth } from "@/lib/auth";
 import { fmtDate, fmtTime, pl } from "@/lib/format";
-import { loadRamadan, saveRamadan } from "@/lib/ramadan";
+import { loadRamadan, ramadanNow, saveRamadan } from "@/lib/ramadan";
 import { useLoad } from "@/lib/useLoad";
 import { font, space, useTheme } from "@/theme";
 import { Card } from "./Card";
@@ -19,9 +19,9 @@ const nextDay = (iso: string) => new Date(Date.parse(iso + "T00:00:00Z") + DAY).
 
 /** Klockan just nu, uppdaterad varje halvminut (för nedräkningen till iftar). */
 function useNow() {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => ramadanNow());
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 30_000);
+    const id = setInterval(() => setNow(ramadanNow()), 30_000);
     return () => clearInterval(id);
   }, []);
   return now;
