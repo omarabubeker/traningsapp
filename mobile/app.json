@@ -40,7 +40,15 @@
         }
       ],
       "expo-sqlite",
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Träning läser dina träningspass (distans, tid, puls och rutt) från Apple Hälsa för att visa din löpning och anpassa planen.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ]
     ],
     "scheme": "traning",
     "experiments": {

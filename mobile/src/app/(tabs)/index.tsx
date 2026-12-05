@@ -16,6 +16,7 @@ import { TodayCard } from "@/components/TodayCard";
 import { WeekList } from "@/components/WeekList";
 import { WeekRings } from "@/components/WeekRings";
 import { cap, fmtDate, fmtNum, fmtTime, greetingKey, pl } from "@/lib/format";
+import { useHealthSync } from "@/lib/useHealthSync";
 import { useOverview } from "@/lib/useOverview";
 import { space, useTheme } from "@/theme";
 
@@ -23,7 +24,9 @@ export default function Home() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
-  const { data, error, loading, refreshing, refresh } = useOverview();
+  const { data, error, loading, refreshing, refresh, reload } = useOverview();
+  // Nya pass från Apple Hälsa hämtas i bakgrunden; Översikten laddas om när något kommit.
+  useHealthSync(reload);
 
   const greeting = t(`home.greeting.${greetingKey()}`);
   const title = data?.name ? `${greeting}, ${data.name.split(" ")[0]}` : greeting;

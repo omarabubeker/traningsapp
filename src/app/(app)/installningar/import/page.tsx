@@ -6,6 +6,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { parseAppleHealthExport, toActivityRows, type ActivityRow } from "@/lib/appleHealth";
 import { SPORT_LABEL } from "@shared/running";
 import { formatDate } from "@shared/dates";
+import { DUPLICATE_WINDOW_MS } from "@shared/healthWorkout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
 
@@ -17,7 +18,7 @@ type Phase =
   | { kind: "done"; saved: number }
   | { kind: "error"; message: string };
 
-const DUPLICATE_WINDOW_MS = 120_000;
+
 
 export default function ImportPage() {
   const router = useRouter();
