@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ageFrom, formatDate, isoDay, weekNumber } from "@shared/dates";
+import { ageFrom, formatDate, formatTime, isoDay, weekNumber } from "@shared/dates";
+import { fastTimes, ramadanActive } from "@shared/ramadan";
 import { applyOverride, formatDuration, formatPace, isRun, SPORT_LABEL } from "@shared/running";
 import { getIntervalsCreds, listWellness } from "../intervals";
 import { matchWeek } from "@shared/plan";
@@ -79,7 +80,7 @@ export async function trainingBlock(supabase: SupabaseClient): Promise<TrainingC
   const from = addDays(thisMonday, -7 * 6);
   const fromIso = new Date(Date.parse(from + "T00:00:00Z") - DAY).toISOString();
 
-  const [{ data: acts }, { data: gyms }, { data: plans }, { data: mems }, { data: goalRows }] = await Promise.all([
+  const [{ data: acts }, { data: gyms }, { data: plans }, { data: mems }, { data: goalRows }, { data: prof }] = await Promise.all([
     supabase
       .from("activities")
       .select("id, sport_type, start_time, distance_m, distance_override_m, moving_time_s, elapsed_time_s, avg_hr, max_hr, avg_pace_s_per_km, elevation_gain_m, training_load, indoor, name")
@@ -105,6 +106,7 @@ export async function trainingBlock(supabase: SupabaseClient): Promise<TrainingC
       .order("created_at", { ascending: false })
       .limit(40),
     supabase.from("goals").select("*").in("status", ["active", "completed"]).order("created_at"),
+    supabase.from("profile").select("ramadan_year, ramadan_offset, weather_place, weather_lat, weather_lon").maybeSingle(),
   ]);
 
   const gymSessions = ((gyms ?? []) as unknown as GymRow[]).map((g) => ({ ...g, day: isoDay(new Date(g.started_at)) }));
@@ -151,6 +153,7 @@ export async function trainingBlock(supabase: SupabaseClient): Promise<TrainingC
     })(),
   );
   lines.push(...goalLines((goalRows ?? []) as Goal[], today));
+  lines.push(...ramadanLines(prof as RamadanProfile | null, today));
   {
     const primary = ((goalRows ?? []) as Goal[]).find((g) => g.is_primary && g.status === "active");
     const text = prognosText(await loadPrognos(supabase, primary?.kind === "race" && primary.distance_km ? Number(primary.distance_km) : null), raceTime);
@@ -343,6 +346,51 @@ export async function trainingBlock(supabase: SupabaseClient): Promise<TrainingC
   }
 
   return { text: lines.filter((l) => l !== "").join("\n").replace(/\n## /g, "\n\n## "), today, weekStart: thisMonday };
+}
+
+type RamadanProfile = Pick<Profile, "ramadan_year" | "ramadan_offset" | "weather_place" | "weather_lat" | "weather_lon">;
+
+/**
+ * Ramadan-läget (slås på av användaren i appen, gäller ett år i taget). Skickas bara med
+ * när läget är på och Ramadan pågår eller börjar inom två veckor, med tiderna för de dagar
+ * en veckoplan kan täcka.
+ */
+function ramadanLines(p: RamadanProfile | null, today: string): string[] {
+  const phase = ramadanActive(today, p);
+  if (!phase) return [];
+  const { period } = phase;
+  const day = (d: string) => formatDate(d + "T12:00:00Z", { weekday: "short", day: "numeric", month: "short" });
+  const out = [
+    "",
+    "## Ramadan (jag har själv slagit på Ramadan-läget i appen)",
+    phase.kind === "during"
+      ? `- Ramadan pågår: ${day(period.start)}–${day(period.end)}. Idag är dag ${phase.day} av ${period.days}.`
+      : `- Ramadan börjar ${day(period.start)} (om ${phase.daysLeft} dagar) och slutar ${day(period.end)}. Ta hänsyn till det i planer som når in i Ramadan.`,
+    "- Jag fastar från gryning till solnedgång: ingen mat och ingen dryck under dagen.",
+  ];
+  if (p?.weather_lat != null && p.weather_lon != null) {
+    const from = today > period.start ? today : period.start;
+    const last = addDays(today, 13) < period.end ? addDays(today, 13) : period.end;
+    const rows: string[] = [];
+    for (let d = from; d <= last; d = addDays(d, 1)) {
+      const t = fastTimes(d, Number(p.weather_lat), Number(p.weather_lon));
+      if (t) rows.push(`  - ${day(d)}: suhur slutar ${formatTime(t.dawn)}, iftar ${formatTime(t.sunset)}`);
+    }
+    if (rows.length) out.push(`- Ungefärliga tider för ${p.weather_place ?? "min ort"} (gryning och solnedgång, kan skilja några minuter mot min moské):`, ...rows);
+  } else out.push("- Jag har ingen ort vald i appen, så du vet inte de exakta tiderna. Utgå från gryning och solnedgång där jag bor, eller fråga.");
+  out.push(
+    "- Anpassa träningen under Ramadan:",
+    "  - Lägg passen antingen kort före iftar (lugna, korta pass som slutar ungefär när fastan bryts, så att jag kan äta och dricka direkt) eller 1–2 timmar efter iftar (kvalitetspass och gym). Ett lätt pass efter suhur går också.",
+    "  - Inga långpass och inga intervaller mitt på fastedagen.",
+    "  - Sänk volymen med ungefär 20–30 % och håll det mesta lugnt. Högst ett kvalitetspass i veckan, och då efter iftar. Kortare långpass, gärna efter iftar.",
+    "  - Gym: behåll vikterna men gör färre set. Inga maxförsök.",
+    "  - De sista tio dagarna sover många mindre: planera lättare då. Dagen efter Ramadan (Eid) är vila eller ett lätt pass. Bygg upp gradvis igen efteråt.",
+    "- Ge råd om vätska, mat och sömn när det passar: drick jämnt fördelat mellan iftar och suhur, lite salt efter svettiga pass, suhur med långsamma kolhydrater, protein och vätska, börja iftar lätt, skydda sömnen och ta gärna en kort tupplur.",
+    "- Vid yrsel, kraftig huvudvärk, illamående eller förvirring under ett pass: avbryt och vila. Säkerheten går först.",
+    "- Om jag är sjuk, gravid, ammar, har diabetes eller annan sjukdom, tar mediciner eller har haft ätstörning: be mig prata med vården innan jag kombinerar fasta och träning.",
+    "- Respektera fastan: föreslå aldrig att jag äter eller dricker under fastan, ge inga religiösa råd och gör inte viktnedgång till ett mål under Ramadan.",
+  );
+  return out;
 }
 
 /** Målen i klartext för coachen: huvudmål (med dagar kvar och måltempo), delmål och senaste resultat. */

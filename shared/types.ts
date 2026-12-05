@@ -20,6 +20,9 @@ export type Profile = {
   weather_lon?: number | null;
   notify_weekly?: boolean;
   notify_medals?: boolean;
+  ramadan_year?: number | null;
+  ramadan_offset?: number;
+  ramadan_asked?: number | null;
   updated_at: string;
 };
 
