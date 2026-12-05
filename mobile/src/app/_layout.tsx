@@ -45,6 +45,9 @@ function App() {
           <Stack.Screen name="gym/ovning/[id]" options={{ headerShown: true, title: "", headerBackButtonDisplayMode: "minimal", headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.text }} />
           <Stack.Screen name="lopning/[id]" options={{ headerShown: true, title: "", headerBackButtonDisplayMode: "minimal", headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.text }} />
           <Stack.Screen name="mal" options={{ headerShown: true, title: "", headerBackButtonDisplayMode: "minimal", headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.text }} />
+          <Stack.Screen name="chatt" options={{ headerShown: true, title: "", headerBackButtonDisplayMode: "minimal", headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.text }} />
+          <Stack.Screen name="plan" options={{ headerShown: true, title: "", headerBackButtonDisplayMode: "minimal", headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.text }} />
+          <Stack.Screen name="minne" options={{ headerShown: true, title: "", headerBackButtonDisplayMode: "minimal", headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.text }} />
         </Stack.Protected>
         <Stack.Protected guard={!session}>
           <Stack.Screen name="login" />
