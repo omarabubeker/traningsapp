@@ -5,12 +5,22 @@ import * as SplashScreen from "expo-splash-screen";
 import * as SystemUI from "expo-system-ui";
 import { StatusBar } from "expo-status-bar";
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold } from "@expo-google-fonts/inter";
+import { AuthProvider, useAuth } from "@/lib/auth";
 import { useTheme } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  return (
+    <AuthProvider>
+      <App />
+    </AuthProvider>
+  );
+}
+
+function App() {
   const { colors, isDark } = useTheme();
+  const { session, loading } = useAuth();
   const [loaded, error] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold });
 
   useEffect(() => {
@@ -19,16 +29,23 @@ export default function RootLayout() {
 
   useEffect(() => {
     // Visa appen även om typsnittet inte gick att ladda (systemtypsnittet tar över).
-    if (loaded || error) SplashScreen.hideAsync();
-  }, [loaded, error]);
+    if ((loaded || error) && !loading) SplashScreen.hideAsync();
+  }, [loaded, error, loading]);
 
-  if (!loaded && !error) return null;
+  if ((!loaded && !error) || loading) return null;
 
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-        <Stack.Screen name="(tabs)" />
+        {/* Inloggad: flikarna. Utloggad: inloggningen. Byter automatiskt när sessionen ändras. */}
+        <Stack.Protected guard={!!session}>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+        <Stack.Protected guard={!session}>
+          <Stack.Screen name="login" />
+          <Stack.Screen name="kod" options={{ headerShown: true, title: "", headerTransparent: true, headerBackButtonDisplayMode: "minimal" }} />
+        </Stack.Protected>
       </Stack>
     </>
   );
