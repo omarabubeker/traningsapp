@@ -72,7 +72,7 @@ export default function Home() {
           <View style={{ gap: space.md }}>
             <SectionHead title={t("home.today")} />
             {data.todayItems.length > 0 ? (
-              data.todayItems.map((it) => <TodayCard key={it.id} item={it} order={data.order[it.id]} onPress={() => router.navigate("/coach")} />)
+              data.todayItems.map((it) => <TodayCard key={it.id} item={it} order={data.order[it.id]} onPress={() => router.push("/plan")} />)
             ) : data.hasPlan ? (
               <EmptyState icon={CalendarCheck} title={t("home.nothingToday")} text={data.nextItem ? t("home.next", { title: data.nextItem.title }) : t("home.planDone")} />
             ) : (
