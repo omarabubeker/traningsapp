@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { supabaseServer } from "@/lib/supabase/server";
+import { apiUser } from "@/lib/supabase/api";
 import { profileBlock, trainingBlock } from "@/lib/coach/context";
 import { anthropic, buildSystem, claudeConfigured, friendlyError, logUsage, REVIEW_MODEL, systemInstructions } from "@/lib/coach/claude";
 import { formatDate } from "@shared/dates";
@@ -43,9 +43,9 @@ const addDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") 
 export async function POST(req: Request) {
   // Första planen (från introduktionen): täcker resten av denna vecka om minst tre dagar återstår.
   const first = !!((await req.json().catch(() => ({}))) as { first?: boolean }).first;
-  const supabase = await supabaseServer();
-  const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims?.sub) return Response.json({ error: "Inte inloggad" }, { status: 401 });
+  const auth = await apiUser();
+  if (!auth) return Response.json({ error: "Inte inloggad" }, { status: 401 });
+  const { supabase, user } = auth;
   if (!claudeConfigured()) return Response.json({ error: "ANTHROPIC_API_KEY saknas i Vercel." }, { status: 400 });
 
   try {
@@ -137,7 +137,7 @@ Följ progressionsreglerna i instruktionerna. Om träningsdatan är tunn: börja
 
     // Skicka löppassen till klockan (via intervals-kalendern) om den är kopplad.
     try {
-      const creds = await getIntervalsCreds(supabase, claims.claims.email as string | undefined);
+      const creds = await getIntervalsCreds(supabase, user.email);
       if (creds) await syncPlanToWatch(supabase, creds);
     } catch (e) {
       console.error("Planen till klockan", e);

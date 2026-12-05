@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import type Anthropic from "@anthropic-ai/sdk";
-import { supabaseServer } from "@/lib/supabase/server";
+import { apiUser } from "@/lib/supabase/api";
 import { profileBlock, trainingBlock } from "@/lib/coach/context";
 import {
   anthropic,
@@ -24,9 +24,9 @@ Svara kort: oftast 2–6 meningar eller en kort lista, högst cirka 150 ord om j
 Använd träningsdatan ovan när den är relevant och hitta inte på pass eller siffror som inte finns där.`;
 
 export async function POST(req: Request) {
-  const supabase = await supabaseServer();
-  const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims?.sub) return Response.json({ error: "Inte inloggad" }, { status: 401 });
+  const auth = await apiUser();
+  if (!auth) return Response.json({ error: "Inte inloggad" }, { status: 401 });
+  const { supabase, user } = auth;
   if (!claudeConfigured()) return Response.json({ error: "ANTHROPIC_API_KEY saknas i Vercel." }, { status: 400 });
 
   const { message, newConversation } = (await req.json()) as { message?: string; newConversation?: boolean };
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   if (!text) return Response.json({ error: "Tomt meddelande" }, { status: 400 });
 
   // Månadens tak nått: coachen svarar vänligt i stället för att anropa Claude.
-  const quota = await coachQuota(supabase, claims.claims.email as string | undefined);
+  const quota = await coachQuota(supabase, user.email);
   if (quota === "out") {
     const note = `Jag har haft fullt upp med dig den här månaden, så chatten pausar till ${nextMonthStart()}. Veckoavstämningen fungerar som vanligt, och allt du tränar loggas precis som förut. Vi hörs snart!`;
     return new Response(note, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });

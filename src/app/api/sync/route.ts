@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseServer } from "@/lib/supabase/server";
+import { apiUser } from "@/lib/supabase/api";
 import { IntervalsError, getIntervalsCreds, getTrack, listActivities } from "@/lib/intervals";
 import { computeSplits, elevationGain, isRun, simplifyRoute, withDistance } from "@shared/running";
 import { isoDay } from "@shared/dates";
@@ -19,10 +19,10 @@ const DUPLICATE_WINDOW_MS = 120_000;
  * Svarar { pending } > 0 om fler pass behöver detaljer – klienten anropar då igen.
  */
 export async function POST() {
-  const supabase = await supabaseServer();
-  const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims?.sub) return NextResponse.json({ error: "Inte inloggad" }, { status: 401 });
-  const creds = await getIntervalsCreds(supabase, claims.claims.email as string | undefined);
+  const auth = await apiUser();
+  if (!auth) return NextResponse.json({ error: "Inte inloggad" }, { status: 401 });
+  const { supabase, user } = auth;
+  const creds = await getIntervalsCreds(supabase, user.email);
   if (!creds) return NextResponse.json({ error: "Klockan är inte kopplad – koppla den under Inställningar." }, { status: 400 });
 
   try {
@@ -123,7 +123,7 @@ export async function POST() {
 
     const result = { fetched: remote.length, created, removed: removed.length, pending, plan, at: now.toISOString() };
     await supabase.from("sync_state").upsert({
-      user_id: claims.claims.sub,
+      user_id: user.id,
       provider: "intervals",
       last_sync_at: now.toISOString(),
       last_result: result,

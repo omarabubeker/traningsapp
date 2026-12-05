@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseServer } from "@/lib/supabase/server";
+import { apiUser } from "@/lib/supabase/api";
 import { getIntervalsCreds } from "@/lib/intervals";
 import { syncPlanToWatch } from "@/lib/watchPlanSync";
 import { mondayOf } from "@/lib/coach/planData";
@@ -7,9 +7,9 @@ import { isoDay } from "@shared/dates";
 
 /** Flyttar ett pass till en annan dag i samma vecka – och på klockan om den är kopplad. */
 export async function POST(req: Request) {
-  const supabase = await supabaseServer();
-  const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims?.sub) return NextResponse.json({ error: "Inte inloggad" }, { status: 401 });
+  const auth = await apiUser();
+  if (!auth) return NextResponse.json({ error: "Inte inloggad" }, { status: 401 });
+  const { supabase, user } = auth;
   const { id, date } = (await req.json().catch(() => ({}))) as { id?: string; date?: string };
   if (!id || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NextResponse.json({ error: "Ogiltig dag" }, { status: 400 });
 
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
 
   let watch = false;
   try {
-    const creds = await getIntervalsCreds(supabase, claims.claims.email as string | undefined);
+    const creds = await getIntervalsCreds(supabase, user.email);
     if (creds) {
       await syncPlanToWatch(supabase, creds);
       watch = true;

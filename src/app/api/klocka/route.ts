@@ -1,15 +1,9 @@
 import { NextResponse } from "next/server";
-import { supabaseServer } from "@/lib/supabase/server";
+import { apiUser } from "@/lib/supabase/api";
 import { IntervalsError, getIntervalsCreds, listActivities, normalizeAthleteId, verifyCreds, type IntervalsCreds } from "@/lib/intervals";
 import { isoDay } from "@shared/dates";
 
 const BRANDS = ["apple", "garmin", "polar", "coros", "suunto", "wahoo", "other"];
-
-async function user() {
-  const supabase = await supabaseServer();
-  const { data } = await supabase.auth.getClaims();
-  return { supabase, claims: data?.claims };
-}
 
 /** Senaste passet de senaste 30 dagarna – visar att hela kedjan klocka → intervals.icu → appen fungerar. */
 async function latest(creds: IntervalsCreds) {
@@ -30,8 +24,9 @@ function friendly(e: unknown) {
 
 /** Koppla: kontrollera nyckeln hos intervals.icu och spara den krypterat. */
 export async function POST(req: Request) {
-  const { supabase, claims } = await user();
-  if (!claims?.sub) return NextResponse.json({ error: "Inte inloggad" }, { status: 401 });
+  const auth = await apiUser();
+  if (!auth) return NextResponse.json({ error: "Inte inloggad" }, { status: 401 });
+  const { supabase } = auth;
   const body = (await req.json().catch(() => ({}))) as { athleteId?: string; apiKey?: string; brand?: string };
   const athleteId = normalizeAthleteId(String(body.athleteId ?? ""));
   const apiKey = String(body.apiKey ?? "").trim();
@@ -53,9 +48,10 @@ export async function POST(req: Request) {
 
 /** Testa kopplingen: hämtar senaste passet. */
 export async function GET() {
-  const { supabase, claims } = await user();
-  if (!claims?.sub) return NextResponse.json({ error: "Inte inloggad" }, { status: 401 });
-  const creds = await getIntervalsCreds(supabase, claims.email as string | undefined);
+  const auth = await apiUser();
+  if (!auth) return NextResponse.json({ error: "Inte inloggad" }, { status: 401 });
+  const { supabase, user } = auth;
+  const creds = await getIntervalsCreds(supabase, user.email);
   if (!creds) return NextResponse.json({ error: "Klockan är inte kopplad." }, { status: 400 });
   try {
     return NextResponse.json({ ok: true, latest: await latest(creds) });
@@ -66,8 +62,9 @@ export async function GET() {
 
 /** Koppla från: tar bort nyckeln. */
 export async function DELETE() {
-  const { supabase, claims } = await user();
-  if (!claims?.sub) return NextResponse.json({ error: "Inte inloggad" }, { status: 401 });
+  const auth = await apiUser();
+  if (!auth) return NextResponse.json({ error: "Inte inloggad" }, { status: 401 });
+  const { supabase } = auth;
   const { error } = await supabase.rpc("delete_intervals_connection");
   if (error) return NextResponse.json({ error: "Kunde inte koppla från." }, { status: 500 });
   return NextResponse.json({ ok: true });
