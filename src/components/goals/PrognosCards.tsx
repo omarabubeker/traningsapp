@@ -3,7 +3,7 @@ import { BigValue, CardHead, type Tone } from "@/components/CardParts";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { formatTime } from "@shared/goalDef";
 import { formatDate } from "@shared/dates";
-import type { Prognos } from "@/lib/prognosData";
+import type { Prognos } from "@shared/prognosData";
 
 const t = (d: string) => Date.parse(d + "T12:00:00Z");
 const short = (d: string) => formatDate(d + "T12:00:00Z", { day: "numeric", month: "short" });

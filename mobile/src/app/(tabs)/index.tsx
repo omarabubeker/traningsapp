@@ -1,24 +1,29 @@
+import { useState } from "react";
 import { ActivityIndicator, RefreshControl, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Barbell, CalendarCheck, Fire, Flag, ListChecks, PersonSimpleRun, Trophy, WarningCircle } from "phosphor-react-native";
+import { Barbell, CalendarCheck, CaretRight, Fire, Flag, ListChecks, PersonSimpleRun, Target, Trophy, WarningCircle } from "phosphor-react-native";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Celebrate } from "@/components/Celebrate";
 import { EmptyState } from "@/components/EmptyState";
+import { GoalEditor } from "@/components/GoalEditor";
 import { IconBadge } from "@/components/IconBadge";
 import { MiniBars } from "@/components/MiniBars";
+import { PressableCard } from "@/components/PressableCard";
+import { RaceResult } from "@/components/RaceResult";
 import { Screen } from "@/components/Screen";
 import { SectionHead } from "@/components/SectionHead";
 import { StatCard } from "@/components/StatCard";
 import { Text } from "@/components/Text";
 import { TodayCard } from "@/components/TodayCard";
+import { WeatherCard } from "@/components/WeatherCard";
 import { WeekList } from "@/components/WeekList";
 import { WeekRings } from "@/components/WeekRings";
 import { cap, fmtDate, fmtNum, fmtTime, greetingKey, pl } from "@/lib/format";
 import { useHealthSync } from "@/lib/useHealthSync";
 import { useOverview } from "@/lib/useOverview";
-import { space, useTheme } from "@/theme";
+import { font, space, useTheme } from "@/theme";
 
 export default function Home() {
   const { t } = useTranslation();
@@ -27,6 +32,10 @@ export default function Home() {
   const { data, error, loading, refreshing, refresh, reload } = useOverview();
   // Nya pass från Apple Hälsa hämtas i bakgrunden; Översikten laddas om när något kommit.
   useHealthSync(reload);
+  const [newGoal, setNewGoal] = useState(false);
+  const todayRun = data?.todayItems.find((i) => i.kind === "run");
+  const goal = data?.primaryGoal;
+  const raceOver = goal?.kind === "race" && !!goal.race_date && goal.race_date < data!.today;
 
   const greeting = t(`home.greeting.${greetingKey()}`);
   const title = data?.name ? `${greeting}, ${data.name.split(" ")[0]}` : greeting;
@@ -58,6 +67,8 @@ export default function Home() {
             </Card>
           )}
 
+          {raceOver && <RaceResult goal={goal} onSaved={reload} />}
+
           <View style={{ gap: space.md }}>
             <SectionHead title={t("home.today")} />
             {data.todayItems.length > 0 ? (
@@ -67,10 +78,23 @@ export default function Home() {
             ) : (
               <EmptyState icon={ListChecks} title={t("home.noPlan")} text={t("home.noPlanText")} />
             )}
+            {todayRun && <WeatherCard km={Number((todayRun.target as { distance_km?: number } | null)?.distance_km) || null} />}
           </View>
 
           <View style={{ gap: space.md }}>
-            <SectionHead title={t("home.week")} />
+            {!goal && (
+              <PressableCard onPress={() => setNewGoal(true)} style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+                <IconBadge icon={Target} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: font.semibold }}>{data.hasGoalHistory ? t("goals.nextGoal") : t("goals.setGoal")}</Text>
+                  <Text variant="small" muted>
+                    {t("goals.setGoalText")}
+                  </Text>
+                </View>
+                <CaretRight size={16} color={colors.muted} />
+              </PressableCard>
+            )}
+            <SectionHead title={t("home.week")} link={t("goals.link")} onPress={() => router.push("/mal")} />
             {data.rings && (
               <Card accessibilityLabel={t("home.weekRings")}>
                 <WeekRings rings={data.rings} />
@@ -128,6 +152,7 @@ export default function Home() {
           </View>
 
           <Celebrate items={data.celebrations} />
+          <GoalEditor mode={{ type: "new-primary" }} open={newGoal} onClose={() => setNewGoal(false)} onSaved={reload} />
         </>
       )}
     </Screen>

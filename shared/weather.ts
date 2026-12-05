@@ -1,8 +1,7 @@
-import "server-only";
-import type { Weather } from "@shared/clothing";
+import type { Weather } from "./clothing";
 
-// Open-Meteo: gratis väderprognos utan nyckel. Går att peka om vid test.
-const BASE = process.env.OPEN_METEO_URL ?? "https://api.open-meteo.com/v1/forecast";
+// Open-Meteo: gratis väderprognos utan nyckel. Används av webbens server och av appen direkt.
+const BASE = "https://api.open-meteo.com/v1/forecast";
 
 type Raw = {
   hourly?: { time: string[]; temperature_2m: number[]; apparent_temperature: number[]; precipitation_probability: number[]; precipitation: number[]; wind_speed_10m: number[]; weather_code: number[] };
@@ -10,7 +9,8 @@ type Raw = {
 };
 
 /** Vädret en viss timme ("2026-11-13", 7) på en plats, eller null om det inte gick att hämta. */
-export async function weatherAt(lat: number, lon: number, day: string, hour: number): Promise<Weather | null> {
+/** `init` skickas vidare till fetch (webben använder det för cache). */
+export async function weatherAt(lat: number, lon: number, day: string, hour: number, init: RequestInit = {}, base = BASE): Promise<Weather | null> {
   const q = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lon),
@@ -21,7 +21,9 @@ export async function weatherAt(lat: number, lon: number, day: string, hour: num
     forecast_days: "2",
   });
   try {
-    const res = await fetch(`${BASE}?${q}`, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(4000) });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    const res = await fetch(`${base}?${q}`, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer));
     if (!res.ok) return null;
     const r = (await res.json()) as Raw;
     const h = r.hourly;
@@ -46,6 +48,18 @@ export async function weatherAt(lat: number, lon: number, day: string, hour: num
     return null;
   }
 }
+
+export type Place = { name: string; admin1?: string; country?: string; latitude: number; longitude: number };
+
+/** Sök orter (Open-Meteo geocoding). */
+export async function searchPlaces(q: string, language = "sv"): Promise<Place[]> {
+  const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=5&language=${language}&format=json&name=${encodeURIComponent(q.trim())}`);
+  if (!res.ok) throw new Error(`geocoding ${res.status}`);
+  return ((await res.json()) as { results?: Place[] }).results ?? [];
+}
+
+/** Platsen avrundas (~100 m räcker för väder). */
+export const roundCoord = (n: number) => Math.round(n * 1000) / 1000;
 
 /** Vilken timme passet troligen blir: när du brukar springa, annars nästa hela timme. */
 export function runHour(recentStarts: string[], nowHour: number) {

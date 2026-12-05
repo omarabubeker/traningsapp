@@ -133,6 +133,8 @@ export function buildOverview(input: {
     days,
     name: input.name,
     goal: goal ? { title: goal.title, daysLeft: daysTo(goal, today) } : null,
+    primaryGoal: goal,
+    hasGoalHistory: goals.history.length > 0,
     activeGym: gymSessions.find((s) => !s.ended_at) ?? null,
     hasPlan: input.plans.length > 0,
     todayItems,
