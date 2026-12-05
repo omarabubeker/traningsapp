@@ -1,8 +1,7 @@
-"use client";
 // Offlinekö för gymset. Varje ändring sparas först lokalt och skickas sedan
 // till Supabase i ordning. Set har klientgenererade id:n, så omförsök är säkra.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { GymSet } from "@shared/types";
+import type { GymSet } from "./types";
 
 export type QueueOp =
   | { kind: "upsertSet"; row: GymSet }
@@ -56,7 +55,8 @@ export function enqueue(op: QueueOp) {
 /** Fel som går över av sig själva (nät, utgången session, serverfel) ska försökas igen. */
 function isTransient(error: { code?: string; message?: string } | null) {
   if (!error) return false;
-  if (typeof navigator !== "undefined" && !navigator.onLine) return true;
+  // Bara webbläsaren vet säkert om den är offline (i appen finns inte navigator.onLine).
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
   const code = error.code ?? "";
   if (/^\d{5}$/.test(code)) return false; // Postgres-fel, t.ex. ogiltigt värde
   if (code === "PGRST301" || code === "PGRST303") return true; // JWT

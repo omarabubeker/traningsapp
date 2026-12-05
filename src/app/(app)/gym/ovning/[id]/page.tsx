@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { formatDate, formatKg, isoDay } from "@shared/dates";
-import { bestSet, e1rm } from "@shared/gym";
+import { exerciseHistory, type HistoryRow } from "@shared/gymData";
 import { TrendChart, type TrendPoint } from "@/components/charts/TrendChart";
 import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
 import { BigValue, CardHead } from "@/components/CardParts";
@@ -10,7 +10,6 @@ import { ChartLineUp } from "@phosphor-icons/react/dist/ssr";
 
 export const dynamic = "force-dynamic";
 
-type Row = { id: string; reps: number; weight_kg: number; is_warmup: boolean; session_id: string; gym_sessions: { started_at: string } };
 
 export default async function OvningPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,20 +24,8 @@ export default async function OvningPage({ params }: { params: Promise<{ id: str
   ]);
   if (!ex) notFound();
 
-  const bySession = new Map<string, { date: string; sets: Row[] }>();
-  for (const s of (sets ?? []) as unknown as Row[]) {
-    const g = bySession.get(s.session_id) ?? { date: s.gym_sessions.started_at, sets: [] };
-    g.sets.push(s);
-    bySession.set(s.session_id, g);
-  }
-  const sessions = [...bySession.values()].sort((a, b) => a.date.localeCompare(b.date));
-  const usesWeight = sessions.some((s) => s.sets.some((x) => Number(x.weight_kg) > 0));
-  const points: TrendPoint[] = sessions.flatMap((s) => {
-    const b = bestSet(s.sets, ex.is_bodyweight);
-    if (!b) return [];
-    const value = usesWeight ? e1rm(Number(b.weight_kg), b.reps) : b.reps;
-    return [{ t: Date.parse(s.date), value: Math.round(value * 10) / 10, label: formatDate(s.date, { day: "numeric", month: "short" }), detail: `bästa set ${formatKg(b.weight_kg)} kg × ${b.reps}` }];
-  });
+  const { sessions, usesWeight, points: raw } = exerciseHistory((sets ?? []) as unknown as HistoryRow[], ex.is_bodyweight);
+  const points: TrendPoint[] = raw.map((p) => ({ t: Date.parse(p.date), value: p.value, label: formatDate(p.date, { day: "numeric", month: "short" }), detail: `bästa set ${formatKg(p.best.weight_kg)} kg × ${p.best.reps}` }));
   const best = points.reduce<TrendPoint | null>((m, p) => (!m || p.value > m.value ? p : m), null);
 
   return (
