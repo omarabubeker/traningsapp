@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
@@ -18,6 +18,9 @@ export default function Code() {
   const [busy, setBusy] = useState<null | "verify" | "resend">(null);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   const digits = code.replace(/\D/g, "");
+
+  // Utan e-postadress (t.ex. om appen öppnas direkt på den här skärmen) börjar vi om.
+  if (!email) return <Redirect href="/login" />;
 
   async function verify() {
     if (digits.length < 6) return;
@@ -66,7 +69,7 @@ export default function Code() {
         )}
         <View style={{ gap: space.xs }}>
           <Button variant="plain" title={t("auth.resend")} loading={busy === "resend"} disabled={!!busy} onPress={resend} />
-          <Button variant="plain" title={t("auth.changeEmail")} disabled={!!busy} onPress={() => router.back()} />
+          <Button variant="plain" title={t("auth.changeEmail")} disabled={!!busy} onPress={() => (router.canGoBack() ? router.back() : router.replace("/login"))} />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
