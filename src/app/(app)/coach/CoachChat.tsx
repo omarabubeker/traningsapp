@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Markdown } from "@/components/Markdown";
-import { formatDate } from "@/lib/dates";
+import { formatDate } from "@shared/dates";
 import type { Conversation } from "@/lib/coach/conversation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

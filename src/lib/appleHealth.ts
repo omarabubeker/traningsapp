@@ -2,7 +2,7 @@
 // Bara träningspass och deras GPS-rutter plockas ut; inget skickas någonstans härifrån.
 import { Unzip, UnzipInflate } from "fflate";
 import { SaxesParser } from "saxes";
-import { computeSplits, elevationGain, simplifyRoute, withDistance, type TrackPoint } from "./running";
+import { computeSplits, elevationGain, simplifyRoute, withDistance, type TrackPoint } from "@shared/running";
 
 type RawWorkout = {
   attrs: Record<string, string>;

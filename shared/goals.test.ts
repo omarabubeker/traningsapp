@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchWeek, type DoneSession } from "./coach/plan";
+import { matchWeek, type DoneSession } from "./plan";
 import { milestones, personalRecords, streak, weekRings, type RunLike } from "./goals";
 
 const W = "2026-11-09"; // måndag

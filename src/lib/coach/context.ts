@@ -1,16 +1,16 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ageFrom, formatDate, isoDay, weekNumber } from "../dates";
-import { applyOverride, formatDuration, formatPace, isRun, SPORT_LABEL } from "../running";
+import { ageFrom, formatDate, isoDay, weekNumber } from "@shared/dates";
+import { applyOverride, formatDuration, formatPace, isRun, SPORT_LABEL } from "@shared/running";
 import { getIntervalsCreds, listWellness } from "../intervals";
-import { matchWeek } from "./plan";
-import { doneSessions } from "../sessions";
-import { daysTo, distanceLabel, formatTime as raceTime, goalPace, type Goal } from "../goalDef";
+import { matchWeek } from "@shared/plan";
+import { doneSessions } from "@shared/sessions";
+import { daysTo, distanceLabel, formatTime as raceTime, goalPace, type Goal } from "@shared/goalDef";
 import { loadPrognos, prognosText } from "../prognosData";
 import { MOVEMENTS } from "../movement/registry";
 import type { MovementKey } from "../movement/types";
-import { matchWatchToGym } from "../watchMerge";
-import type { Activity, Memory, PlanItem, Profile } from "../types";
+import { matchWatchToGym } from "@shared/watchMerge";
+import type { Activity, Memory, PlanItem, Profile } from "@shared/types";
 
 // Bygger kompakta textsammanfattningar till coachen. All räkning sker här –
 // Claude får bara färdiga siffror, aldrig rådata.

@@ -2,9 +2,9 @@ import Link from "next/link";
 import { CloudSun, MapPin, Warning } from "@phosphor-icons/react/dist/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CardHead } from "@/components/CardParts";
-import { clothing, describe } from "@/lib/clothing";
+import { clothing, describe } from "@shared/clothing";
 import { runHour, weatherAt } from "@/lib/weather";
-import { isoDay } from "@/lib/dates";
+import { isoDay } from "@shared/dates";
 
 const deg = (n: number) => `${Math.round(n)}°`;
 

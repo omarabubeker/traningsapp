@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/supabase/server";
-import type { Profile, WeightEntry } from "@/lib/types";
+import type { Profile, WeightEntry } from "@shared/types";
 import { ProfileForm } from "./ProfileForm";
 import { WeightLog } from "./WeightLog";
 import { signOut } from "@/app/login/actions";

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Barbell, Bicycle, Lightning, Mountains, PersonSimpleRun, PersonSimpleWalk, SwimmingPool } from "@phosphor-icons/react/dist/ssr";
-import { formatDate } from "@/lib/dates";
-import { SPORT_LABEL, formatDuration, formatKm, formatPace, isRun } from "@/lib/running";
-import type { Activity } from "@/lib/types";
+import { formatDate } from "@shared/dates";
+import { SPORT_LABEL, formatDuration, formatKm, formatPace, isRun } from "@shared/running";
+import type { Activity } from "@shared/types";
 import { IconBadge, type Icon, type Tone } from "./CardParts";
 
 function sportIcon(sport: string): { icon: Icon; tone: Tone } {

@@ -1,9 +1,9 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { applyOverride, isRun } from "./running";
-import { DISTANCES, distanceLabel } from "./goalDef";
-import { isoDay } from "./dates";
-import { addDays, effortsOf, formSeries, formState, predict, predictionTrend, type Effort, type RunInput } from "./prognos";
+import { applyOverride, isRun } from "@shared/running";
+import { DISTANCES, distanceLabel } from "@shared/goalDef";
+import { isoDay } from "@shared/dates";
+import { addDays, effortsOf, formSeries, formState, predict, predictionTrend, type Effort, type RunInput } from "@shared/prognos";
 
 type Row = {
   sport_type: string;

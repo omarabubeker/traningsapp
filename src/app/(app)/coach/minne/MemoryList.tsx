@@ -2,8 +2,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { formatDate } from "@/lib/dates";
-import type { Memory } from "@/lib/types";
+import { formatDate } from "@shared/dates";
+import type { Memory } from "@shared/types";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";

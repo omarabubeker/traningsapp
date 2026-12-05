@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { TrackPoint } from "./running";
+import type { TrackPoint } from "@shared/running";
 import { isOwner } from "./owner";
 
 // Klient för intervals.icu (personlig API-nyckel, Basic auth "API_KEY:<nyckel>").

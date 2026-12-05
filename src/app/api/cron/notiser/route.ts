@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { notifyChallengeMedals, notifyWeeklyReview } from "@/lib/push";
-import { isoDay } from "@/lib/dates";
+import { isoDay } from "@shared/dates";
 
 export const maxDuration = 60;
 

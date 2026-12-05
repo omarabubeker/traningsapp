@@ -1,8 +1,8 @@
 import { ChartLineUp, Gauge } from "@phosphor-icons/react/dist/ssr";
 import { BigValue, CardHead, type Tone } from "@/components/CardParts";
 import { TrendChart } from "@/components/charts/TrendChart";
-import { formatTime } from "@/lib/goalDef";
-import { formatDate } from "@/lib/dates";
+import { formatTime } from "@shared/goalDef";
+import { formatDate } from "@shared/dates";
 import type { Prognos } from "@/lib/prognosData";
 
 const t = (d: string) => Date.parse(d + "T12:00:00Z");

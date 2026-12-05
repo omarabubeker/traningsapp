@@ -1,7 +1,7 @@
 import { Barbell, Check, ChatCircleText, Gauge, Lightning, Moon, PersonSimpleRun, Watch } from "@phosphor-icons/react/dist/ssr";
-import { formatDate } from "@/lib/dates";
-import type { ItemStatus } from "@/lib/coach/plan";
-import type { PlanItem } from "@/lib/types";
+import { formatDate } from "@shared/dates";
+import type { ItemStatus } from "@shared/plan";
+import type { PlanItem } from "@shared/types";
 import { IconBadge, type Icon, type Tone } from "./CardParts";
 import { MoveItem } from "./MoveItem";
 

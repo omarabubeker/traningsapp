@@ -6,8 +6,8 @@ import { createChallenge, deleteChallenge, type ActionResult } from "./actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { confirmDialog } from "@/components/ConfirmDialog";
-import { METRIC_LABEL, PRESETS, formatAmount, type Challenge, type Metric } from "@/lib/challenges";
-import { formatDate } from "@/lib/dates";
+import { METRIC_LABEL, PRESETS, formatAmount, type Challenge, type Metric } from "@shared/challenges";
+import { formatDate } from "@shared/dates";
 
 const chip = (on: boolean) =>
   `rounded-full border px-3.5 py-2 text-sm font-semibold transition ${on ? "border-transparent bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`;

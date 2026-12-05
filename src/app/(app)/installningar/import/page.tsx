@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { parseAppleHealthExport, toActivityRows, type ActivityRow } from "@/lib/appleHealth";
-import { SPORT_LABEL } from "@/lib/running";
-import { formatDate } from "@/lib/dates";
+import { SPORT_LABEL } from "@shared/running";
+import { formatDate } from "@shared/dates";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
 

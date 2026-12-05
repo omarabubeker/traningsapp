@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
-import { formatDate, formatTime } from "@/lib/dates";
-import { SPORT_LABEL, applyOverride, formatDuration, formatKm, formatPace, isRun } from "@/lib/running";
-import type { Activity } from "@/lib/types";
+import { formatDate, formatTime } from "@shared/dates";
+import { SPORT_LABEL, applyOverride, formatDuration, formatKm, formatPace, isRun } from "@shared/running";
+import type { Activity } from "@shared/types";
 import { DistanceEditor } from "./DistanceEditor";
 import { RouteMapLoader } from "./RouteMapLoader";
 import { ActivityMenu } from "./DeleteActivity";
