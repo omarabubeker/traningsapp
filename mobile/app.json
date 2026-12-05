@@ -25,6 +25,12 @@
       "package": "com.omarabubeker.traning"
     },
     "plugins": [
+      [
+        "./plugins/withPushSwitch",
+        {
+          "enabled": false
+        }
+      ],
       "expo-router",
       "expo-localization",
       "expo-font",
@@ -47,6 +53,12 @@
           "NSHealthShareUsageDescription": "Träning läser dina träningspass (distans, tid, puls och rutt) från Apple Hälsa för att visa din löpning och anpassa planen.",
           "NSHealthUpdateUsageDescription": false,
           "background": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#1D7F33"
         }
       ]
     ],
