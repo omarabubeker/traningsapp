@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { IntervalsError, getIntervalsCreds, listActivities, normalizeAthleteId, verifyCreds, type IntervalsCreds } from "@/lib/intervals";
-import { isoDay } from "@/lib/dates";
+import { isoDay } from "@shared/dates";
 
 const BRANDS = ["apple", "garmin", "polar", "coros", "suunto", "wahoo", "other"];
 

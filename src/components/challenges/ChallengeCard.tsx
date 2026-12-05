@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Medal } from "@/components/goals/Medal";
 import { confirmDialog } from "@/components/ConfirmDialog";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { daysLeft, formatAmount, journeyPosition, liftComparison, type Metric } from "@/lib/challenges";
-import type { ChallengeView } from "@/lib/challengesData";
-import { formatDate } from "@/lib/dates";
+import { daysLeft, formatAmount, journeyPosition, liftComparison, type Metric } from "@shared/challenges";
+import type { ChallengeView } from "@shared/challengesData";
+import { formatDate } from "@shared/dates";
 
 const ICON: Record<Metric, Icon> = { km: PersonSimpleRun, sessions: CalendarCheck, kg: Barbell };
 const TONE = { km: "run", sessions: "brand", kg: "gym" } as const;

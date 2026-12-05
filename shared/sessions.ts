@@ -1,6 +1,6 @@
 import { isoDay } from "./dates";
 import { isRun } from "./running";
-import type { DoneSession } from "./coach/plan";
+import type { DoneSession } from "./plan";
 
 type Act = { sport_type: string; start_time: string; distance_m?: number | null; distance_override_m?: number | null; moving_time_s?: number | null };
 

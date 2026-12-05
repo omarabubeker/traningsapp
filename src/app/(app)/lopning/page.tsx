@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import { formatDate, isoDay, weekNumber, weekRange } from "@/lib/dates";
-import { applyOverride, formatKm, formatPace, isRun } from "@/lib/running";
+import { formatDate, isoDay, weekNumber, weekRange } from "@shared/dates";
+import { applyOverride, formatKm, formatPace, isRun } from "@shared/running";
 import { BigValue, CardHead, EmptyState } from "@/components/CardParts";
 import { ChartBar, Heartbeat, PersonSimpleRun, Timer } from "@phosphor-icons/react/dist/ssr";
-import type { Activity } from "@/lib/types";
+import type { Activity } from "@shared/types";
 import { SyncButton } from "@/components/SyncButton";
 import { ActivityRow } from "@/components/ActivityRow";
 import { WeeklyVolumeChart, type WeekPoint } from "@/components/charts/WeeklyVolumeChart";
 import { TrendChart, type TrendPoint } from "@/components/charts/TrendChart";
-import { matchWatchToGym } from "@/lib/watchMerge";
+import { matchWatchToGym } from "@shared/watchMerge";
 import { LopningTabs } from "./LopningTabs";
 
 export const dynamic = "force-dynamic";

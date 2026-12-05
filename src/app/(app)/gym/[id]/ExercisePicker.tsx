@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import type { Exercise } from "@/lib/types";
+import type { Exercise } from "@shared/types";
 import { Input } from "@/components/ui/input";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 

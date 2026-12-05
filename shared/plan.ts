@@ -1,4 +1,4 @@
-import type { PlanItem } from "../types";
+import type { PlanItem } from "./types";
 
 export type ItemStatus = "done" | "missed" | "today" | "upcoming" | "rest" | "pending";
 

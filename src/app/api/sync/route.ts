@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { IntervalsError, getIntervalsCreds, getTrack, listActivities } from "@/lib/intervals";
-import { computeSplits, elevationGain, isRun, simplifyRoute, withDistance } from "@/lib/running";
-import { isoDay } from "@/lib/dates";
+import { computeSplits, elevationGain, isRun, simplifyRoute, withDistance } from "@shared/running";
+import { isoDay } from "@shared/dates";
 import { syncPlanToWatch } from "@/lib/watchPlanSync";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { notifyChallengeMedals } from "@/lib/push";

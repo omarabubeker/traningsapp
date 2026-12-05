@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { StartSessionButton } from "@/components/StartSessionButton";
-import { formatDate, formatKg, formatTime, isoDay } from "@/lib/dates";
-import { bestSet, e1rm } from "@/lib/gym";
-import { monotonePath } from "@/lib/svgPath";
+import { formatDate, formatKg, formatTime, isoDay } from "@shared/dates";
+import { bestSet, e1rm } from "@shared/gym";
+import { monotonePath } from "@shared/svgPath";
 import { Button } from "@/components/ui/button";
 import { EmptyState, IconBadge } from "@/components/CardParts";
 import { Barbell, Camera, CaretRight } from "@phosphor-icons/react/dist/ssr";

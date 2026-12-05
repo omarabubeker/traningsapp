@@ -2,12 +2,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { formatDate, formatKg, isoDay } from "@/lib/dates";
-import type { WeightEntry } from "@/lib/types";
+import { formatDate, formatKg, isoDay } from "@shared/dates";
+import type { WeightEntry } from "@shared/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { confirmDialog } from "@/components/ConfirmDialog";
-import { monotonePath } from "@/lib/svgPath";
+import { monotonePath } from "@shared/svgPath";
 
 export function WeightLog({ initial }: { initial: WeightEntry[] }) {
   const [entries, setEntries] = useState(initial);

@@ -3,7 +3,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { supabaseServer } from "@/lib/supabase/server";
 import { profileBlock, trainingBlock } from "@/lib/coach/context";
 import { anthropic, buildSystem, claudeConfigured, friendlyError, logUsage, REVIEW_MODEL, systemInstructions } from "@/lib/coach/claude";
-import { formatDate } from "@/lib/dates";
+import { formatDate } from "@shared/dates";
 import { randomUUID } from "node:crypto";
 import { getIntervalsCreds } from "@/lib/intervals";
 import { syncPlanToWatch } from "@/lib/watchPlanSync";

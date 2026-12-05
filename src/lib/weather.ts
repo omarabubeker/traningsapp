@@ -1,5 +1,5 @@
 import "server-only";
-import type { Weather } from "./clothing";
+import type { Weather } from "@shared/clothing";
 
 // Open-Meteo: gratis väderprognos utan nyckel. Går att peka om vid test.
 const BASE = process.env.OPEN_METEO_URL ?? "https://api.open-meteo.com/v1/forecast";

@@ -1,7 +1,7 @@
 // Spelifiering: veckoringar, veckosvit, personliga rekord och vägen mot målet.
 // Rena funktioner (testas i goals.test.ts); all data hämtas i goalsData.ts.
-import type { DoneSession, ItemResult } from "./coach/plan";
-import { addDaysIso } from "./coach/plan";
+import type { DoneSession, ItemResult } from "./plan";
+import { addDaysIso } from "./plan";
 import { e1rm } from "./gym";
 import { formatPace } from "./running";
 import { formatTime, riegel, type Goal } from "./goalDef";

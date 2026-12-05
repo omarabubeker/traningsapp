@@ -1,7 +1,7 @@
 import { Barbell, ListChecks, PersonSimpleRun } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentType } from "react";
 import type { IconProps } from "@phosphor-icons/react";
-import type { WeekRings as Rings } from "@/lib/goals";
+import type { WeekRings as Rings } from "@shared/goals";
 
 const SIZE = 84;
 const STROKE = 8;

@@ -6,8 +6,8 @@ import { ArrowSquareOut, CheckCircle, Watch, WarningCircle } from "@phosphor-ico
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { confirmDialog } from "@/components/ConfirmDialog";
-import { formatDate } from "@/lib/dates";
-import { SPORT_LABEL } from "@/lib/running";
+import { formatDate } from "@shared/dates";
+import { SPORT_LABEL } from "@shared/running";
 import { runSync } from "@/components/AutoSync";
 
 export type WatchStatus = {

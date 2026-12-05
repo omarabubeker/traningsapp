@@ -2,10 +2,10 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createWorkoutEvent, deleteWorkoutEvent, IntervalsError, updateWorkoutEvent, type IntervalsCreds } from "./intervals";
 import { loadDoneSessions, mondayOf, withStatus } from "./coach/planData";
-import { addDaysIso } from "./coach/plan";
-import { plannedWorkout, workoutHash } from "./watchWorkout";
-import { isoDay } from "./dates";
-import type { Plan, PlanItem } from "./types";
+import { addDaysIso } from "@shared/plan";
+import { plannedWorkout, workoutHash } from "@shared/watchWorkout";
+import { isoDay } from "@shared/dates";
+import type { Plan, PlanItem } from "@shared/types";
 
 type Row = PlanItem & { watch_event_id: string | null; watch_hash: string | null };
 

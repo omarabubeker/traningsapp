@@ -2,7 +2,7 @@
 // Offlinekö för gymset. Varje ändring sparas först lokalt och skickas sedan
 // till Supabase i ordning. Set har klientgenererade id:n, så omförsök är säkra.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { GymSet } from "./types";
+import type { GymSet } from "@shared/types";
 
 export type QueueOp =
   | { kind: "upsertSet"; row: GymSet }

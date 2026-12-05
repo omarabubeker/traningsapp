@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
-import { formatDate, formatKg, isoDay } from "@/lib/dates";
-import { bestSet, e1rm } from "@/lib/gym";
+import { formatDate, formatKg, isoDay } from "@shared/dates";
+import { bestSet, e1rm } from "@shared/gym";
 import { TrendChart, type TrendPoint } from "@/components/charts/TrendChart";
 import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
 import { BigValue, CardHead } from "@/components/CardParts";

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import type { Memory } from "@/lib/types";
+import type { Memory } from "@shared/types";
 import { MemoryList } from "./MemoryList";
 import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
 

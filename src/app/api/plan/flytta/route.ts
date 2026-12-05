@@ -3,7 +3,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { getIntervalsCreds } from "@/lib/intervals";
 import { syncPlanToWatch } from "@/lib/watchPlanSync";
 import { mondayOf } from "@/lib/coach/planData";
-import { isoDay } from "@/lib/dates";
+import { isoDay } from "@shared/dates";
 
 /** Flyttar ett pass till en annan dag i samma vecka – och på klockan om den är kopplad. */
 export async function POST(req: Request) {

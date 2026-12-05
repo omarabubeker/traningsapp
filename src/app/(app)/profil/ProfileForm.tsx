@@ -2,8 +2,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { ageFrom } from "@/lib/dates";
-import type { Profile } from "@/lib/types";
+import { ageFrom } from "@shared/dates";
+import type { Profile } from "@shared/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

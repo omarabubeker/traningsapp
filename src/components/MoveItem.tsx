@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CalendarDots } from "@phosphor-icons/react/dist/ssr";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
-import { formatDate } from "@/lib/dates";
+import { formatDate } from "@shared/dates";
 
 const DAY = 864e5;
 const addDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") + n * DAY).toISOString().slice(0, 10);

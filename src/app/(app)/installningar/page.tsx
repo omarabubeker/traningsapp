@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { getIntervalsCreds } from "@/lib/intervals";
 import { WatchConnect, type WatchStatus } from "@/components/WatchConnect";
-import { formatDate, formatTime } from "@/lib/dates";
+import { formatDate, formatTime } from "@shared/dates";
 import { SyncButton } from "@/components/SyncButton";
 import { Button } from "@/components/ui/button";
 import { CaretLeft } from "@phosphor-icons/react/dist/ssr";

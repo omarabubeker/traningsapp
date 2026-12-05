@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Flag } from "@phosphor-icons/react/dist/ssr";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { parseTime, type Goal } from "@/lib/goalDef";
+import { parseTime, type Goal } from "@shared/goalDef";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CardHead } from "@/components/CardParts";
