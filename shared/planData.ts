@@ -1,9 +1,8 @@
-import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isoDay } from "@shared/dates";
-import { doneSessions } from "@shared/sessions";
-import type { Plan, PlanItem } from "@shared/types";
-import { matchWeek, type DoneSession, type ItemResult } from "@shared/plan";
+import { isoDay } from "./dates";
+import { doneSessions } from "./sessions";
+import type { Plan, PlanItem } from "./types";
+import { matchWeek, type DoneSession, type ItemResult } from "./plan";
 
 const DAY = 864e5;
 

@@ -1,12 +1,11 @@
-import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isoDay } from "@shared/dates";
-import { applyOverride } from "@shared/running";
-import type { Goal } from "@shared/goalDef";
-import { loadDoneSessions, mondayOf, withStatus } from "./coach/planData";
-import { addDaysIso } from "@shared/plan";
-import { milestones, personalRecords, streak, weekRings, weekScore, type GymSetLike, type RunLike } from "@shared/goals";
-import type { Plan, PlanItem } from "@shared/types";
+import { isoDay } from "./dates";
+import { applyOverride } from "./running";
+import type { Goal } from "./goalDef";
+import { loadDoneSessions, mondayOf, withStatus } from "./planData";
+import { addDaysIso } from "./plan";
+import { milestones, personalRecords, streak, weekRings, weekScore, type GymSetLike, type RunLike } from "./goals";
+import type { Plan, PlanItem } from "./types";
 
 /** Hämtar alla rader i omgångar (Supabase ger högst 1 000 rader per anrop). */
 async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
