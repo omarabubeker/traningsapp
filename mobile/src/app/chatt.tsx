@@ -56,13 +56,14 @@ async function loadChat() {
 export default function ChatScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { q } = useLocalSearchParams<{ q?: string }>();
+  // q skickas direkt (snabbsvar); draft fylls bara i, så att man själv väljer att skicka.
+  const { q, draft } = useLocalSearchParams<{ q?: string; draft?: string }>();
   const { data, error, loading, reload } = useLoad(loadChat);
   // Under och strax efter ett samtal visas den lokala listan; annars det som hämtats.
   const [local, setLocal] = useState<ConvMessage[] | null>(null);
   const [extraPrev, setExtraPrev] = useState<Conversation[]>([]);
   const [forceNew, setForceNew] = useState(false);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(draft ?? "");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [showHistory, setShowHistory] = useState(false);

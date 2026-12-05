@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Linking, Pressable, RefreshControl, Switch, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Heartbeat, MapPin, WarningCircle, X } from "phosphor-react-native";
+import { Heartbeat, MapPin, MoonStars, WarningCircle, X } from "phosphor-react-native";
 import { ageFrom, isoDay } from "@shared/dates";
 import { ramadanPeriod } from "@shared/ramadan";
 import type { Profile, WeightEntry } from "@shared/types";
@@ -20,7 +20,7 @@ import { api } from "@/lib/api";
 import { signOut, useAuth } from "@/lib/auth";
 import { fmtDate, fmtNum, fmtTime } from "@/lib/format";
 import { healthAvailable } from "@/lib/health";
-import { saveRamadan } from "@/lib/ramadan";
+import { ramadanNow, saveRamadan } from "@/lib/ramadan";
 import { supabase } from "@/lib/supabase";
 import { pushState, registerPush, type PushState } from "@/lib/push";
 import { useHealthSync } from "@/lib/useHealthSync";
@@ -271,10 +271,10 @@ function RamadanSettings({ profile, onChanged }: { profile: Profile | null; onCh
   const { colors } = useTheme();
   const userId = useAuth().session?.user.id;
   const [offset, setOffset] = useState(profile?.ramadan_offset ?? 0);
-  const period = ramadanPeriod(isoDay(), offset);
+  const period = ramadanPeriod(isoDay(new Date(ramadanNow())), offset);
   const [on, setOn] = useState(!!period && profile?.ramadan_year === period.year);
   if (!period || !userId) return null;
-  const base = ramadanPeriod(isoDay(), 0);
+  const base = ramadanPeriod(isoDay(new Date(ramadanNow())), 0);
   const day = (iso: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) => fmtDate(iso + "T12:00:00Z", opts);
   const shift = (iso: string, n: number) => new Date(Date.parse(iso + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
 
@@ -291,6 +291,7 @@ function RamadanSettings({ profile, onChanged }: { profile: Profile | null; onCh
   return (
     <Card style={{ gap: space.lg }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+        <MoonStars size={22} color={colors.brand} weight="duotone" />
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: font.semibold }}>{t("ramadan.setting")}</Text>
           <Text variant="small" muted>
