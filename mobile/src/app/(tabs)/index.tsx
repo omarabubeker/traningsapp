@@ -11,6 +11,7 @@ import { GoalEditor } from "@/components/GoalEditor";
 import { IconBadge } from "@/components/IconBadge";
 import { MiniBars } from "@/components/MiniBars";
 import { PressableCard } from "@/components/PressableCard";
+import { RamadanCard } from "@/components/RamadanCard";
 import { RaceResult } from "@/components/RaceResult";
 import { Screen } from "@/components/Screen";
 import { SectionHead } from "@/components/SectionHead";
@@ -68,6 +69,8 @@ export default function Home() {
           )}
 
           {raceOver && <RaceResult goal={goal} onSaved={reload} />}
+
+          <RamadanCard />
 
           <View style={{ gap: space.md }}>
             <SectionHead title={t("home.today")} />

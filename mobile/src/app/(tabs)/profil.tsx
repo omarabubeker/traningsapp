@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Linking, Pressable, RefreshControl, Switch, V
 import { useTranslation } from "react-i18next";
 import { Heartbeat, MapPin, WarningCircle, X } from "phosphor-react-native";
 import { ageFrom, isoDay } from "@shared/dates";
+import { ramadanPeriod } from "@shared/ramadan";
 import type { Profile, WeightEntry } from "@shared/types";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
@@ -19,6 +20,7 @@ import { api } from "@/lib/api";
 import { signOut, useAuth } from "@/lib/auth";
 import { fmtDate, fmtNum, fmtTime } from "@/lib/format";
 import { healthAvailable } from "@/lib/health";
+import { saveRamadan } from "@/lib/ramadan";
 import { supabase } from "@/lib/supabase";
 import { pushState, registerPush, type PushState } from "@/lib/push";
 import { useHealthSync } from "@/lib/useHealthSync";
@@ -54,6 +56,7 @@ export default function ProfileScreen() {
           {/* Formuläret byggs om när profilen hämtats på nytt, så att fälten visar det som är sparat. */}
           <AboutMe key={data.profile?.updated_at ?? "ny"} initial={data.profile} onSaved={reload} />
           <Settings place={data.profile?.weather_place ?? null} healthAt={data.healthAt} onChanged={reload} />
+          <RamadanSettings key={`${data.profile?.ramadan_year}-${data.profile?.ramadan_offset}`} profile={data.profile} onChanged={reload} />
           <NotificationSettings weekly={data.profile?.notify_weekly ?? true} medals={data.profile?.notify_medals ?? true} />
         </>
       )}
@@ -257,6 +260,76 @@ function Settings({ place, healthAt, onChanged }: { place: string | null; health
           onPress={() => health.sync(true).then(onChanged)}
           busy={health.state === "syncing"}
         />
+      )}
+    </Card>
+  );
+}
+
+/** Ramadan-läget: slås på av användaren för ett år i taget, med egen startdag (±1 dag). */
+function RamadanSettings({ profile, onChanged }: { profile: Profile | null; onChanged: () => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const userId = useAuth().session?.user.id;
+  const [offset, setOffset] = useState(profile?.ramadan_offset ?? 0);
+  const period = ramadanPeriod(isoDay(), offset);
+  const [on, setOn] = useState(!!period && profile?.ramadan_year === period.year);
+  if (!period || !userId) return null;
+  const base = ramadanPeriod(isoDay(), 0);
+  const day = (iso: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) => fmtDate(iso + "T12:00:00Z", opts);
+  const shift = (iso: string, n: number) => new Date(Date.parse(iso + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+
+  async function save(patch: Parameters<typeof saveRamadan>[1], undo: () => void) {
+    try {
+      await saveRamadan(userId!, patch);
+      onChanged();
+    } catch {
+      undo();
+      Alert.alert(t("ramadan.saveError"));
+    }
+  }
+
+  return (
+    <Card style={{ gap: space.lg }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontFamily: font.semibold }}>{t("ramadan.setting")}</Text>
+          <Text variant="small" muted>
+            {t(on ? "ramadan.settingOn" : "ramadan.settingOff", { start: day(period.start), end: day(period.end) })}
+          </Text>
+        </View>
+        <Switch
+          value={on}
+          onValueChange={(v) => {
+            setOn(v);
+            save({ ramadan_year: v ? period.year : null, ramadan_asked: period.year }, () => setOn(!v));
+          }}
+          trackColor={{ true: colors.brand }}
+          accessibilityLabel={t("ramadan.setting")}
+        />
+      </View>
+      {on && base && (
+        <View style={{ gap: space.sm }}>
+          <Text variant="label" muted>
+            {t("ramadan.startDay")}
+          </Text>
+          <Segmented
+            value={String(offset) as "-1" | "0" | "1"}
+            onChange={(v) => {
+              const prev = offset;
+              setOffset(Number(v));
+              save({ ramadan_offset: Number(v) }, () => setOffset(prev));
+            }}
+            options={(["-1", "0", "1"] as const).map((v) => ({ value: v, label: day(shift(base.start, Number(v)), { weekday: "short", day: "numeric", month: "short" }) }))}
+          />
+          <Text variant="small" muted>
+            {t("ramadan.startDayText")}
+          </Text>
+        </View>
+      )}
+      {on && (
+        <Text variant="small" muted>
+          {t("ramadan.health")}
+        </Text>
       )}
     </Card>
   );
