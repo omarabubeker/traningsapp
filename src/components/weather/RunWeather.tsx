@@ -3,7 +3,7 @@ import { CloudSun, MapPin, Warning } from "@phosphor-icons/react/dist/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CardHead } from "@/components/CardParts";
 import { clothing, describe } from "@shared/clothing";
-import { runHour, weatherAt } from "@/lib/weather";
+import { runHour, weatherAt } from "@shared/weather";
 import { isoDay } from "@shared/dates";
 
 const deg = (n: number) => `${Math.round(n)}°`;
@@ -28,7 +28,7 @@ export async function RunWeather({ supabase, km }: { supabase: SupabaseClient; k
   const now = new Date();
   const nowHour = Number(new Intl.DateTimeFormat("sv-SE", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Stockholm" }).format(now));
   const { hour, usual } = runHour((runs ?? []).map((r) => r.start_time), nowHour);
-  const w = await weatherAt(Number(prof.weather_lat), Number(prof.weather_lon), isoDay(now), hour);
+  const w = await weatherAt(Number(prof.weather_lat), Number(prof.weather_lon), isoDay(now), hour, { next: { revalidate: 1800 } } as RequestInit, process.env.OPEN_METEO_URL);
   if (!w) return null;
   const tip = clothing(w, { longRun: (km ?? 0) >= 15 });
 

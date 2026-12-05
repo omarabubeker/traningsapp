@@ -6,7 +6,7 @@ import { getIntervalsCreds, listWellness } from "../intervals";
 import { matchWeek } from "@shared/plan";
 import { doneSessions } from "@shared/sessions";
 import { daysTo, distanceLabel, formatTime as raceTime, goalPace, type Goal } from "@shared/goalDef";
-import { loadPrognos, prognosText } from "../prognosData";
+import { loadPrognos, prognosText } from "@shared/prognosData";
 import { MOVEMENTS } from "../movement/registry";
 import type { MovementKey } from "../movement/types";
 import { matchWatchToGym } from "@shared/watchMerge";
