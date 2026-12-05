@@ -8,6 +8,7 @@ import { CardHead, IconBadge } from "@/components/CardParts";
 import { ThemeSelect } from "@/components/ThemeSelect";
 import { CaretRight, CircleHalf, Gear, HandWaving, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { isOwner } from "@/lib/owner";
+import { DeleteAccount } from "./DeleteAccount";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,11 @@ export default async function ProfilPage() {
         <p className="mb-2 text-xs text-muted-foreground">Inloggad som {user.email}</p>
         <button className="text-sm text-danger">Logga ut</button>
       </form>
+      {!isOwner(user.email) && (
+        <div className="pb-2 text-center">
+          <DeleteAccount />
+        </div>
+      )}
     </main>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { CaretLeft, CaretRight, CalendarBlank } from "phosphor-react-native";
+import { CaretDoubleLeft, CaretDoubleRight, CaretLeft, CaretRight, CalendarBlank } from "phosphor-react-native";
 import { useTranslation } from "react-i18next";
 import { cap, fmtDate } from "@/lib/format";
 import { font, radius, space, useTheme } from "@/theme";
@@ -9,7 +9,8 @@ import { Text } from "./Text";
 const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
 /** Datumfält med en enkel månadskalender som fälls ut (inga extra native-paket). Värde: "YYYY-MM-DD" eller "". */
-export function DateField({ label, value, onChange, optional }: { label: string; value: string; onChange: (v: string) => void; optional?: boolean }) {
+/** `years` visar även pilar som hoppar ett år (för t.ex. födelsedatum). */
+export function DateField({ label, value, onChange, optional, years }: { label: string; value: string; onChange: (v: string) => void; optional?: boolean; years?: boolean }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
@@ -21,7 +22,7 @@ export function DateField({ label, value, onChange, optional }: { label: string;
   const daysInMonth = new Date(Date.UTC(ym.y, ym.m + 1, 0)).getUTCDate();
   const cells = [...Array.from({ length: lead }, () => null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
   const weekdays = Array.from({ length: 7 }, (_, i) => fmtDate(new Date(Date.UTC(2024, 0, 1 + i, 12)), { weekday: "narrow" }));
-  const step = (d: number) => setYm(({ y, m }) => ({ y: m + d < 0 ? y - 1 : m + d > 11 ? y + 1 : y, m: (m + d + 12) % 12 }));
+  const step = (d: number) => setYm(({ y, m }) => ({ y: y + Math.floor((m + d) / 12), m: (((m + d) % 12) + 12) % 12 }));
 
   return (
     <View style={{ gap: 6, flex: 1 }}>
@@ -42,13 +43,27 @@ export function DateField({ label, value, onChange, optional }: { label: string;
       {open && (
         <View style={{ borderRadius: radius.field, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, padding: space.sm, gap: 4 }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-            <Pressable onPress={() => step(-1)} hitSlop={10} accessibilityRole="button" style={{ padding: 8 }}>
-              <CaretLeft size={18} color={colors.text} />
-            </Pressable>
+            <View style={{ flexDirection: "row" }}>
+              {years && (
+                <Pressable onPress={() => step(-12)} hitSlop={6} accessibilityRole="button" style={{ padding: 8 }}>
+                  <CaretDoubleLeft size={18} color={colors.text} />
+                </Pressable>
+              )}
+              <Pressable onPress={() => step(-1)} hitSlop={6} accessibilityRole="button" style={{ padding: 8 }}>
+                <CaretLeft size={18} color={colors.text} />
+              </Pressable>
+            </View>
             <Text style={{ fontFamily: font.semibold }}>{cap(fmtDate(first, { month: "long", year: "numeric" }))}</Text>
-            <Pressable onPress={() => step(1)} hitSlop={10} accessibilityRole="button" style={{ padding: 8 }}>
-              <CaretRight size={18} color={colors.text} />
-            </Pressable>
+            <View style={{ flexDirection: "row" }}>
+              <Pressable onPress={() => step(1)} hitSlop={6} accessibilityRole="button" style={{ padding: 8 }}>
+                <CaretRight size={18} color={colors.text} />
+              </Pressable>
+              {years && (
+                <Pressable onPress={() => step(12)} hitSlop={6} accessibilityRole="button" style={{ padding: 8 }}>
+                  <CaretDoubleRight size={18} color={colors.text} />
+                </Pressable>
+              )}
+            </View>
           </View>
           <View style={{ flexDirection: "row" }}>
             {weekdays.map((w, i) => (
