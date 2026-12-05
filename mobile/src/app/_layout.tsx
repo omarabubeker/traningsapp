@@ -43,6 +43,7 @@ function App() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="gym/[id]" options={{ headerShown: true, title: "", headerBackButtonDisplayMode: "minimal", headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.text }} />
           <Stack.Screen name="gym/ovning/[id]" options={{ headerShown: true, title: "", headerBackButtonDisplayMode: "minimal", headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.text }} />
+          <Stack.Screen name="lopning/[id]" options={{ headerShown: true, title: "", headerBackButtonDisplayMode: "minimal", headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.text }} />
         </Stack.Protected>
         <Stack.Protected guard={!session}>
           <Stack.Screen name="login" />

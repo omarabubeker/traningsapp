@@ -2,7 +2,8 @@
 // Bara träningspass och deras GPS-rutter plockas ut; inget skickas någonstans härifrån.
 import { Unzip, UnzipInflate } from "fflate";
 import { SaxesParser } from "saxes";
-import { computeSplits, elevationGain, simplifyRoute, withDistance, type TrackPoint } from "@shared/running";
+import type { TrackPoint } from "@shared/running";
+import { buildHealthActivity, toMeters, type HealthActivityRow } from "@shared/healthWorkout";
 
 type RawWorkout = {
   attrs: Record<string, string>;
@@ -11,52 +12,12 @@ type RawWorkout = {
   routePath: string | null;
 };
 
-export type ActivityRow = {
-  source: "apple_health";
-  external_id: string;
-  sport_type: string;
-  name: string | null;
-  start_time: string;
-  distance_m: number | null;
-  moving_time_s: number | null;
-  elapsed_time_s: number | null;
-  avg_hr: number | null;
-  max_hr: number | null;
-  elevation_gain_m: number | null;
-  avg_pace_s_per_km: number | null;
-  calories: number | null;
-  indoor: boolean;
-  splits: ReturnType<typeof computeSplits> | null;
-  route: [number, number][] | null;
-  details_fetched: boolean;
-};
-
-const TYPE_MAP: Record<string, string> = {
-  Running: "Run",
-  Walking: "Walk",
-  Hiking: "Hike",
-  Cycling: "Ride",
-  TraditionalStrengthTraining: "Strength",
-  FunctionalStrengthTraining: "Strength",
-  HighIntensityIntervalTraining: "HIIT",
-  Swimming: "Swim",
-  CrossTraining: "CrossTraining",
-  Yoga: "Yoga",
-};
+export type ActivityRow = HealthActivityRow;
 
 /** "2026-11-05 19:16:42 +0100" → ISO-sträng. */
 export function appleDate(s: string): string {
   const m = s.match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) ([+-]\d\d)(\d\d)$/);
   return new Date(m ? `${m[1]}T${m[2]}${m[3]}:${m[4]}` : s).toISOString();
-}
-
-function toMeters(v: string | undefined, unit: string | undefined) {
-  const n = Number(v);
-  if (!v || !isFinite(n)) return null;
-  if (unit === "km") return n * 1000;
-  if (unit === "mi") return n * 1609.344;
-  if (unit === "m") return n;
-  return null;
 }
 
 /** Parsar GPX-text från Apple (trkpt med lat/lon, ele och time). */
@@ -162,53 +123,23 @@ export async function parseAppleHealthExport(
 /** Gör om råa pass till rader för tabellen `activities`. */
 export function toActivityRows(workouts: RawWorkout[], gpx: Map<string, string>): ActivityRow[] {
   return workouts.map((w) => {
-    const rawType = (w.attrs.workoutActivityType ?? "").replace("HKWorkoutActivityType", "");
-    const sport = TYPE_MAP[rawType] ?? rawType ?? "Other";
-    const start = appleDate(w.attrs.startDate);
-    const end = w.attrs.endDate ? appleDate(w.attrs.endDate) : null;
     const durNum = Number(w.attrs.duration);
-    const duration = isFinite(durNum)
-      ? Math.round(w.attrs.durationUnit === "s" ? durNum : w.attrs.durationUnit === "hr" ? durNum * 3600 : durNum * 60)
-      : null;
     const distStat = w.stats.DistanceWalkingRunning ?? w.stats.DistanceCycling ?? w.stats.DistanceSwimming;
-    const distance =
-      toMeters(distStat?.sum, distStat?.unit) ?? toMeters(w.attrs.totalDistance, w.attrs.totalDistanceUnit);
     const hr = w.stats.HeartRate;
-    const kcal = Number(w.stats.ActiveEnergyBurned?.sum ?? w.attrs.totalEnergyBurned);
     const elevMeta = w.meta.HKElevationAscended?.match(/^([\d.]+)\s*(cm|m)?/);
-    let elevation = elevMeta ? Number(elevMeta[1]) / (elevMeta[2] === "cm" ? 100 : 1) : null;
-    const indoor = w.meta.HKIndoorWorkout === "1";
-
-    let splits: ActivityRow["splits"] = null;
-    let route: ActivityRow["route"] = null;
     const text = w.routePath ? gpx.get(w.routePath) : undefined;
-    if (text) {
-      const track = withDistance(parseGpx(text));
-      if (track.length > 1) {
-        if (sport === "Run") splits = computeSplits(track);
-        route = simplifyRoute(track);
-        elevation ??= elevationGain(track);
-      }
-    }
-    const isRunSport = sport === "Run";
-    return {
-      source: "apple_health",
-      external_id: start,
-      sport_type: sport,
-      name: null,
-      start_time: start,
-      distance_m: distance !== null ? Math.round(distance * 10) / 10 : null,
-      moving_time_s: duration,
-      elapsed_time_s: end ? Math.round((Date.parse(end) - Date.parse(start)) / 1000) : duration,
-      avg_hr: hr?.average ? Math.round(Number(hr.average)) : null,
-      max_hr: hr?.maximum ? Math.round(Number(hr.maximum)) : null,
-      elevation_gain_m: elevation !== null ? Math.round(elevation) : null,
-      avg_pace_s_per_km: isRunSport && distance && duration ? Math.round((duration / distance) * 1000 * 10) / 10 : null,
-      calories: isFinite(kcal) && kcal > 0 ? Math.round(kcal) : null,
-      indoor,
-      splits,
-      route,
-      details_fetched: true,
-    };
+    return buildHealthActivity({
+      rawType: (w.attrs.workoutActivityType ?? "").replace("HKWorkoutActivityType", ""),
+      start: appleDate(w.attrs.startDate),
+      end: w.attrs.endDate ? appleDate(w.attrs.endDate) : null,
+      durationS: isFinite(durNum) ? (w.attrs.durationUnit === "s" ? durNum : w.attrs.durationUnit === "hr" ? durNum * 3600 : durNum * 60) : null,
+      distanceM: toMeters(distStat?.sum, distStat?.unit) ?? toMeters(w.attrs.totalDistance, w.attrs.totalDistanceUnit),
+      kcal: Number(w.stats.ActiveEnergyBurned?.sum ?? w.attrs.totalEnergyBurned) || null,
+      avgHr: hr?.average ? Number(hr.average) : null,
+      maxHr: hr?.maximum ? Number(hr.maximum) : null,
+      elevationM: elevMeta ? Number(elevMeta[1]) / (elevMeta[2] === "cm" ? 100 : 1) : null,
+      indoor: w.meta.HKIndoorWorkout === "1",
+      track: text ? parseGpx(text) : [],
+    });
   });
 }
